@@ -1,20 +1,20 @@
 "use client";
-import { cn } from "@/lib/utils";
-import React, { useEffect, useState } from "react";
-import axios from "axios";
-import {
-  IconHeartbeat,
-  IconStethoscope,
-  IconReportMedical,
-  IconNotes,
-  IconVaccineBottle,
-} from "@tabler/icons-react";
 
-import { useContext } from "react";
-import { motion } from "framer-motion";
+import React, { useCallback, useContext, useEffect, useState } from "react";
+import axios from "axios";
+import { motion, useReducedMotion } from "motion/react";
+import {
+  IconDental,
+  IconMicrophone,
+  IconCalendarEvent,
+  IconNotes,
+  IconPill,
+} from "@tabler/icons-react";
+import { cn } from "@/lib/utils";
 import { BentoGrid, BentoGridItem } from "@/components/ui/bento-grid";
-// User detail context from provider
 import { UserDetailContext } from "@/context/UserDetailContext";
+
+// Shape of the existing /api/session-chat response (unchanged)
 type SessionItem = {
   id: number;
   notes: string;
@@ -33,106 +33,131 @@ type SessionItem = {
 };
 
 export function MedAssistBentoGrid() {
-  const [recentSessionData, setRecentSessionData] = useState<SessionItem[]>([]);
-  const [loading, setLoading] = useState(true);
   const { userDetail } = useContext(UserDetailContext);
-  const fetchSessionList = async () => {
+  const [sessions, setSessions] = useState<SessionItem[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
+
+  const fetchSessionList = useCallback(async (signal?: AbortSignal) => {
+    setLoading(true);
+    setError(false);
     try {
       const result = await axios.get("/api/session-chat?sessionId=all", {
         withCredentials: true,
+        signal,
       });
-      setRecentSessionData(result.data);
-    } catch (error) {
-      console.error("Failed to fetch history list:", error);
+      setSessions(Array.isArray(result.data) ? result.data : []);
+    } catch (err) {
+      if (axios.isCancel(err)) return;
+      console.error("Failed to fetch history list:", err);
+      setError(true);
     } finally {
-      setLoading(false);
+      if (!signal?.aborted) setLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
-    if (!userDetail) return;
+    // Signed-out visitors have nothing to fetch, so show the cards right away
+    // instead of leaving the loading skeleton on screen forever.
+    if (!userDetail) {
+      setSessions([]);
+      setLoading(false);
+      return;
+    }
+    const controller = new AbortController();
+    fetchSessionList(controller.signal);
+    return () => controller.abort();
+  }, [userDetail, fetchSessionList]);
 
-    fetchSessionList();
-  }, [userDetail]);
+  const latest = sessions[0];
 
   const items = [
     {
-      title: "AI Symptom Checker",
-      description: (
-        <span className="text-sm">
-          Get instant analysis of your health symptoms using AI.
-        </span>
-      ),
-      header: <HealthSkeletonOne session={recentSessionData[0]} />,
+      title: "Dental Symptom Check",
+      description:
+        "Describe tooth pain, bleeding gums, or sensitivity and get guidance on what to do next.",
+      header: <ConcernPanel session={latest} />,
       className: "md:col-span-1",
-      icon: <IconHeartbeat className="h-4 w-4 text-blue-500" />,
+      icon: <IconDental className="h-4 w-4 text-blue-500" />,
     },
     {
-      title: "Virtual Doctor Consult",
-      description: (
-        <span className="text-sm">
-          Connect with certified AI doctors for quick consultations.
-        </span>
-      ),
-      header: <HealthSkeletonTwo session={recentSessionData[0]} />,
+      title: "Voice Dental Consult",
+      description:
+        "Talk through your problem by voice and get matched with the right dentist.",
+      header: <ConsultPanel session={latest} />,
       className: "md:col-span-1",
-      icon: <IconStethoscope className="h-4 w-4 text-green-500" />,
+      icon: <IconMicrophone className="h-4 w-4 text-green-500" />,
     },
     {
-      title: "Health Monitoring Dashboard",
-      description: (
-        <span className="text-sm">
-          Monitor vitals such as heart rate, BP, and oxygen levels.
-        </span>
-      ),
-      header: <HealthSkeletonThree />,
+      title: "Appointment Booking",
+      description:
+        "Pick a time that suits you and get reminders before your visit.",
+      header: <AppointmentPanel />,
       className: "md:col-span-1",
-      icon: <IconReportMedical className="h-4 w-4 text-purple-500" />,
+      icon: <IconCalendarEvent className="h-4 w-4 text-purple-500" />,
     },
     {
-      title: "AI Medical Reports",
-      description: (
-        <span className="text-sm">
-          Automatically generate detailed medical reports post-consult.
-        </span>
-      ),
-      header: <HealthSkeletonFour session={recentSessionData[0]} />,
+      title: "Visit Summaries",
+      description:
+        "Get a clear summary and care tips after every consultation.",
+      header: <SummaryPanel session={latest} />,
       className: "md:col-span-2",
       icon: <IconNotes className="h-4 w-4 text-red-500" />,
     },
     {
-      title: "Medication Reminders",
-      description: (
-        <span className="text-sm">
-          Receive alerts for medication schedules and refills.
-        </span>
-      ),
-      header: <HealthSkeletonFive session={recentSessionData[0]} />,
+      title: "Medication & Aftercare",
+      description:
+        "Keep track of prescriptions and aftercare instructions in one place.",
+      header: <MedicationPanel session={latest} />,
       className: "md:col-span-1",
-      icon: <IconVaccineBottle className="h-4 w-4 text-yellow-500" />,
+      icon: <IconPill className="h-4 w-4 text-yellow-500" />,
     },
   ];
 
   return (
     <div className="px-4 sm:px-6 lg:px-8">
+      {error && !loading && (
+        <div
+          role="alert"
+          className="mx-auto mb-4 flex max-w-4xl flex-wrap items-center justify-between gap-3 rounded-lg border border-red-200 bg-red-50/50 px-4 py-3 text-sm text-red-600 dark:border-red-900/40 dark:bg-red-900/10"
+        >
+          <span>We couldn&apos;t load your recent consultations.</span>
+          <button
+            type="button"
+            onClick={() => fetchSessionList()}
+            className="rounded-md px-2 py-1 font-medium underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400"
+          >
+            Try again
+          </button>
+        </div>
+      )}
+
       {loading ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-4xl mx-auto">
-          {Array.from({ length: 5 }).map((_, i) => (
-            <motion.div
+        <div
+          aria-busy="true"
+          aria-label="Loading features"
+          className="mx-auto mb-8 grid max-w-4xl grid-cols-1 gap-4 md:auto-rows-[22rem] md:grid-cols-3"
+        >
+          {items.map((item, i) => (
+            <div
               key={i}
-              className="animate-pulse rounded-xl bg-gradient-to-r from-teal-50 to-blue-50 dark:from-blue-900/10 dark:to-teal-900/10 p-6 h-48 shadow-inner"
-            ></motion.div>
+              className={cn(
+                "animate-pulse rounded-xl bg-[#F07832] p-6 shadow-inner dark:bg-[#F07832]",
+                "h-56 md:h-auto",
+                item.className,
+              )}
+            />
           ))}
         </div>
       ) : (
-        <BentoGrid className="max-w-4xl mx-auto mb-8 md:auto-rows-[22rem]">
+        <BentoGrid className="mx-auto mb-8 max-w-4xl md:auto-rows-[22rem]">
           {items.map((item, i) => (
             <BentoGridItem
               key={i}
               title={item.title}
-              description={item.description}
+              description={<span className="text-sm">{item.description}</span>}
               header={item.header}
-              className={cn("[&>p:text-lg]", item.className)}
+              className={item.className}
               icon={item.icon}
             />
           ))}
@@ -142,101 +167,160 @@ export function MedAssistBentoGrid() {
   );
 }
 
-const HealthSkeletonOne = ({ session }: { session?: SessionItem }) => (
-  <motion.div className="flex flex-col w-full h-full p-4 space-y-3 bg-teal-50/30 dark:bg-blue-900/20 rounded-lg">
-    <h3 className="text-blue-600 font-semibold text-sm">Symptom Analysis</h3>
-    <p className="text-xs text-gray-700 dark:text-gray-300">
-      Possible Conditions:
-    </p>
-    <ul className="text-xs text-gray-600 dark:text-gray-400 space-y-1">
-      {session?.report?.possibleConditions?.length ? (
-        session.report.possibleConditions.map((cond, idx) => (
-          <li key={idx}>• {cond}</li>
-        ))
-      ) : (
-        <li>No data available</li>
+/* ---------- Shared card panel ---------- */
+
+type PanelProps = {
+  title: string;
+  /** Full class strings so Tailwind can see them at build time */
+  surface: string;
+  titleColor: string;
+  centered?: boolean;
+  children: React.ReactNode;
+};
+
+function Panel({ title, surface, titleColor, centered, children }: PanelProps) {
+  const reduceMotion = useReducedMotion();
+  return (
+    <motion.div
+      {...(reduceMotion
+        ? {}
+        : {
+            initial: { opacity: 0 },
+            animate: { opacity: 1 },
+            transition: { duration: 0.3 },
+          })}
+      className={cn(
+        "flex h-full min-h-[8rem] w-full flex-col gap-3 overflow-hidden rounded-lg border border-black/5 p-4 dark:border-white/5",
+        centered && "items-center justify-center text-center",
+        surface,
       )}
+    >
+      <h3 className={cn("text-sm font-semibold", titleColor)}>{title}</h3>
+      {children}
+    </motion.div>
+  );
+}
+
+const bodyText = "text-xs leading-relaxed text-gray-700 dark:text-gray-300";
+const mutedText = "text-xs leading-relaxed text-gray-600 dark:text-gray-400";
+
+function BulletList({ items, empty }: { items?: string[]; empty: string }) {
+  if (!items?.length) return <p className={mutedText}>{empty}</p>;
+  return (
+    <ul className={cn(mutedText, "space-y-1.5")}>
+      {items.slice(0, 5).map((item, idx) => (
+        <li key={idx} className="flex gap-2">
+          <span
+            aria-hidden
+            className="mt-[0.45em] size-1 shrink-0 rounded-full bg-current opacity-60"
+          />
+          <span className="line-clamp-2">{item}</span>
+        </li>
+      ))}
     </ul>
-  </motion.div>
-);
+  );
+}
 
-const HealthSkeletonTwo = ({ session }: { session?: SessionItem }) => (
-  <motion.div className="flex flex-col w-full h-full p-4 space-y-3 bg-green-50/30 dark:bg-green-900/20 rounded-lg">
-    <h3 className="text-green-600 font-semibold text-sm">Current Consult</h3>
-    {session ? (
-      <>
-        <p className="text-xs text-gray-700 dark:text-gray-300">
-          Active Doctor:{" "}
-          <strong>
-            {session?.selectedDoctor?.name || "No doctor selected"}
-          </strong>
-        </p>
+/* ---------- Panels ---------- */
 
-        <p className="text-xs text-gray-600 dark:text-gray-400">
-          Specialization:{" "}
-          {session?.selectedDoctor?.specialist || "Not available"}
-        </p>
-      </>
-    ) : (
-      <p className="text-xs text-gray-600 dark:text-gray-400">
-        No session data
+const ConcernPanel = ({ session }: { session?: SessionItem }) => (
+  <Panel
+    title="Reported Concern"
+    surface="bg-[#F07832]/30 dark:bg-[#F07832]/20"
+    titleColor="text-blue-600"
+  >
+    {session?.report?.chiefComplaint && (
+      <p className={cn(bodyText, "line-clamp-2")}>
+        {session.report.chiefComplaint}
       </p>
     )}
-  </motion.div>
+    <p className={bodyText}>Points to discuss with your dentist:</p>
+    <BulletList
+      items={session?.report?.possibleConditions}
+      empty="No consultations yet"
+    />
+  </Panel>
 );
 
-const HealthSkeletonThree = () => (
-  <motion.div className="flex flex-col justify-center items-center w-full h-full p-4 bg-purple-50/30 dark:bg-purple-900/20 rounded-lg space-y-3">
-    <h3 className="text-purple-600 font-semibold text-sm">Vitals Overview</h3>
-    <div className="flex flex-col items-center">
-      <p className="text-xs text-gray-700 dark:text-gray-300">
-        Heart Rate: 76 bpm
-      </p>
-      <p className="text-xs text-gray-700 dark:text-gray-300">
-        Blood Pressure: 120/80 mmHg
-      </p>
-    </div>
-  </motion.div>
-);
-
-const HealthSkeletonFour = ({ session }: { session?: SessionItem }) => (
-  <motion.div className="flex flex-col w-full h-full p-4 space-y-2 bg-red-50/30 dark:bg-red-900/20 rounded-lg">
-    <h3 className="text-red-600 font-semibold text-sm">Recent Report</h3>
-    {session && session.report ? (
-      <>
-        <p className="text-xs text-gray-700 dark:text-gray-300">
-          Summary: {session.report.summary}
+const ConsultPanel = ({ session }: { session?: SessionItem }) => (
+  <Panel
+    title="Latest Consult"
+    surface="bg-green-50/30 dark:bg-green-900/20"
+    titleColor="text-green-600"
+  >
+    {session ? (
+      <div className="space-y-2">
+        <p className={bodyText}>
+          Matched Dentist:{" "}
+          <strong>{session.selectedDoctor?.name || "Not yet matched"}</strong>
         </p>
-        <div className="text-xs text-gray-600 dark:text-gray-400">
-          Recommendations:
-          <ul className="list-disc list-inside space-y-1 mt-1">
-            {session.report.recommendations.map((rec, idx) => (
-              <li key={idx}>{rec}</li>
-            ))}
+        <p className={mutedText}>
+          Specialty: {session.selectedDoctor?.specialist || "Not available"}
+        </p>
+      </div>
+    ) : (
+      <p className={mutedText}>No consultations yet</p>
+    )}
+  </Panel>
+);
+
+const AppointmentPanel = () => (
+  <Panel
+    title="Next Appointment"
+    surface="bg-purple-50/30 dark:bg-purple-900/20"
+    titleColor="text-purple-600"
+    centered
+  >
+    <div className="space-y-1">
+      <p className={bodyText}>
+        <strong>Check-up &amp; cleaning</strong>
+      </p>
+      <p className={bodyText}>Tomorrow, 10:30 AM</p>
+      <p className={mutedText}>Reminder 2 hours before</p>
+    </div>
+    <p className="text-[11px] text-gray-500 dark:text-gray-500">Sample data</p>
+  </Panel>
+);
+
+const SummaryPanel = ({ session }: { session?: SessionItem }) => (
+  <Panel
+    title="Latest Visit Summary"
+    surface="bg-red-50/30 dark:bg-red-900/20"
+    titleColor="text-red-600"
+  >
+    {session?.report ? (
+      <>
+        <p className={cn(bodyText, "line-clamp-3")}>
+          <span className="font-medium">Summary:</span> {session.report.summary}
+        </p>
+        <div className="min-h-0">
+          <p className={mutedText}>Care tips:</p>
+          <ul className={cn(mutedText, "mt-1 list-inside list-disc space-y-1")}>
+            {(session.report.recommendations ?? [])
+              .slice(0, 3)
+              .map((rec, idx) => (
+                <li key={idx} className="line-clamp-2">
+                  {rec}
+                </li>
+              ))}
           </ul>
         </div>
       </>
     ) : (
-      <p className="text-xs text-gray-600 dark:text-gray-400">
-        No recent report data
-      </p>
+      <p className={mutedText}>No visit summaries yet</p>
     )}
-  </motion.div>
+  </Panel>
 );
 
-const HealthSkeletonFive = ({ session }: { session?: SessionItem }) => (
-  <motion.div className="flex flex-col w-full h-full p-4 space-y-3 bg-yellow-50/30 dark:bg-yellow-900/20 rounded-lg">
-    <h3 className="text-yellow-600 font-semibold text-sm">
-      Today's Medications
-    </h3>
-    <ul className="text-xs text-gray-600 dark:text-gray-400 space-y-1">
-      {session?.report?.medicationsMentioned?.length ? (
-        session.report.medicationsMentioned.map((med, idx) => (
-          <li key={idx}>• {med}</li>
-        ))
-      ) : (
-        <li>No medications mentioned</li>
-      )}
-    </ul>
-  </motion.div>
+const MedicationPanel = ({ session }: { session?: SessionItem }) => (
+  <Panel
+    title="Medication & Aftercare"
+    surface="bg-yellow-50/30 dark:bg-yellow-900/20"
+    titleColor="text-yellow-600"
+  >
+    <BulletList
+      items={session?.report?.medicationsMentioned}
+      empty="No medications mentioned"
+    />
+  </Panel>
 );

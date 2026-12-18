@@ -52,8 +52,8 @@ const HistoryList = () => {
             height={200}
             className="mx-auto"
           />
-          <h2 className="text-lg font-semibold text-red-500">
-            No Recent Consultations
+          <h2 className="text-lg font-semibold text-[#F07832]">
+            PearlDesk No Recent Consultations
           </h2>
           <p className="text-gray-600">
             It looks like you have not consulted with any doctor yet.
@@ -67,14 +67,14 @@ const HistoryList = () => {
             className="p-4 border rounded-md shadow-sm bg-white hover:shadow-md transition"
           >
             <div className="flex justify-between items-center">
-              <h3 className="text-teal-700 font-semibold">
-                {item.selectedDoctor?.name || "Unknown Doctor"}
+              <h3 className="text-[#F07832] font-semibold">
+                {item.selectedDoctor?.name || "PearlDesk Unknown Doctor"}
               </h3>
-              <span className="text-teal-500 text-sm">
+              <span className="text-[#F07832] text-sm">
                 {new Date(item.createdOn).toLocaleDateString()}
               </span>
             </div>
-            <p className="mt-2 text-teal-600 text-sm">
+            <p className="mt-2 text-[#F07832] text-sm">
               {item.report?.chiefComplaint}
             </p>
           </div>

@@ -73,13 +73,13 @@ const AddNewSession = () => {
     <div className="flex justify-center">
       <Dialog>
         <DialogTrigger asChild>
-          <Button className="bg-teal-600 hover:bg-teal-700 text-white font-semibold rounded-md px-6 py-2 shadow-md transition">
+          <Button className="bg-[#F07832] hover:bg-[#E86620] text-white font-semibold rounded-md px-6 py-2 shadow-md transition">
             + Start a Consultation
           </Button>
         </DialogTrigger>
         <DialogContent className="w-full rounded-2xl border border-gray-100 shadow-2xl bg-white p-6">
           <DialogHeader>
-            <DialogTitle className="text-2xl font-bold text-teal-700">
+            <DialogTitle className="text-2xl font-bold text-[#F07832]">
               Medical Consultation
             </DialogTitle>
             <DialogDescription className="text-gray-600 text-sm">
@@ -90,7 +90,7 @@ const AddNewSession = () => {
           <div className="py-4 space-y-4">
             <Textarea
               placeholder="Describe your symptoms or concerns here..."
-              className="border-2 border-teal-400 focus:border-teal-600 focus:ring-1 focus:ring-teal-500 rounded-md shadow-sm"
+              className="border-2 border-[#F07832] focus:border-[#E86620] focus:ring-1 focus:ring-[#F07832] rounded-md shadow-sm"
               value={symptomsNote}
               onChange={(e) => setSymptomsNote(e.target.value)}
               rows={4}
@@ -99,10 +99,10 @@ const AddNewSession = () => {
 
             {suggestedDoctor && (
               <div className="mt-2 text-center">
-                <h3 className="text-lg font-semibold text-teal-700 mb-1">
+                <h3 className="text-lg font-semibold text-[#F07832] mb-1">
                   Suggested Doctor
                 </h3>
-                <div className="bg-teal-50 border border-teal-100 rounded-xl p-3 shadow-md flex flex-col items-center">
+                <div className="bg-[#F07832] border border-[#E86620] rounded-xl p-3 shadow-md flex flex-col items-center">
                   <Image
                     src={suggestedDoctor.image}
                     alt={suggestedDoctor.name}
@@ -119,7 +119,7 @@ const AddNewSession = () => {
                
 
                 <Button
-                  className="mt-2 w-full bg-teal-600 hover:bg-teal-700 text-white rounded-lg py-2 font-semibold shadow"
+                  className="mt-2 w-full bg-[#F07832] hover:bg-[#E86620] text-white rounded-lg py-2 font-medium shadow"
                   onClick={handleStartSession}
                 >
                   Start Session with {suggestedDoctor.name}
@@ -130,14 +130,14 @@ const AddNewSession = () => {
 
           <div className="mt-0 flex justify-between gap-4">
             <DialogClose asChild>
-              <Button className="flex-1 border border-teal-600 text-teal-700 bg-white hover:bg-teal-700 hover:text-white rounded-lg py-2 font-medium transition">
+              <Button className="flex-1 border border-[#E86620] text-[#F07832] bg-white hover:bg-[#F07832] hover:text-white rounded-lg py-2 font-medium transition">
                 Close
               </Button>
             </DialogClose>
 
             {!suggestedDoctor && (
               <Button
-                className="flex-1 bg-gradient-to-r from-teal-500 to-cyan-500 hover:from-teal-600 hover:to-cyan-600 text-white rounded-lg py-2 font-semibold shadow-md"
+                className="flex-1 bg-[#F07832] hover:bg-[#E86620] text-white rounded-lg py-2 font-medium shadow-md"
                 disabled={!symptomsNote.trim() || loading}
                 onClick={handleSuggestDoctor}
               >

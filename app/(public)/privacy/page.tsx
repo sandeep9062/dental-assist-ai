@@ -1,4 +1,8 @@
+"use client";
+
 import Link from "next/link";
+import { useContext } from "react";
+import { toast } from "sonner";
 import {
   ArrowLeft,
   ShieldCheck,
@@ -11,7 +15,12 @@ import {
   Mail,
   FileText,
   Eye,
+  HeartPulse,
 } from "lucide-react";
+
+import { UserDetailContext } from "@/context/UserDetailContext";
+import Navbar from "@/components/Navbar";
+import Footer from "@/components/Footer";
 
 const sections = [
   {
@@ -20,7 +29,7 @@ const sections = [
     icon: ShieldCheck,
     content: (
       <>
-        Welcome to MedAssist. We respect your privacy and are committed to
+        Welcome to PearlDesk. We respect your privacy and are committed to
         protecting your personal information. This Privacy Policy explains how
         we collect, use, store, and protect information when you use our
         AI-powered healthcare assistance platform.
@@ -33,7 +42,7 @@ const sections = [
     icon: Database,
     content: (
       <>
-        Depending on how you use MedAssist, we may collect the following
+        Depending on how you use PearlDesk, we may collect the following
         categories of information:
         <h3 className="mt-4 font-semibold text-slate-800">
           Personal Information
@@ -90,7 +99,7 @@ const sections = [
     icon: Mic,
     content: (
       <>
-        MedAssist provides voice-based AI consultation features. When you use
+        PearlDesk provides voice-based AI consultation features. When you use
         these features, your voice input may be processed by third-party voice
         and AI service providers, including Vapi, to enable real-time
         conversations.
@@ -172,7 +181,7 @@ const sections = [
         destruction. These may include authentication controls, access
         restrictions, and secure connections.
         <p className="mt-3">
-          MedAssist uses cloud-based infrastructure and database services.
+          PearlDesk uses cloud-based infrastructure and database services.
           Information may be processed or stored in locations outside your state
           or country, depending on provider infrastructure and configuration.
         </p>
@@ -222,7 +231,7 @@ const sections = [
     icon: Cookie,
     content: (
       <>
-        MedAssist may use cookies or similar technologies to support
+        PearlDesk may use cookies or similar technologies to support
         authentication, maintain user sessions, and improve platform
         functionality. Authentication cookies may be used to keep you securely
         signed in.
@@ -238,7 +247,7 @@ const sections = [
     title: "11. Children's Privacy",
     content: (
       <>
-        MedAssist is not intended to be used independently by children without
+        PearlDesk is not intended to be used independently by children without
         appropriate parental or guardian involvement. We do not knowingly
         collect children's personal information in violation of applicable law.
         If you believe a child has provided personal information improperly,
@@ -272,29 +281,12 @@ const sections = [
 ];
 
 export default function PrivacyPage() {
+  const { userDetail, loading, refreshUser, signOut } =
+    useContext(UserDetailContext);
+
   return (
     <main className="min-h-screen bg-slate-50 text-slate-800">
-      {/* Header */}
-      <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-5 sm:px-8">
-          <Link href="/" className="flex items-center gap-2">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-600 text-white">
-              <ShieldCheck size={22} />
-            </div>
-            <span className="text-xl font-bold tracking-tight text-slate-900">
-              MedAssist
-            </span>
-          </Link>
-
-          <Link
-            href="/"
-            className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-4 py-2 text-sm font-medium transition hover:bg-slate-100"
-          >
-            <ArrowLeft size={16} />
-            Back to Home
-          </Link>
-        </div>
-      </header>
+      <Navbar />
 
       {/* Hero */}
       <section className="bg-gradient-to-br from-blue-700 to-indigo-800 px-5 py-16 text-white sm:px-8">
@@ -309,7 +301,7 @@ export default function PrivacyPage() {
           </h1>
 
           <p className="mt-5 max-w-2xl text-base leading-7 text-blue-100 sm:text-lg">
-            Learn how MedAssist collects, uses, stores, and protects your
+            Learn how PearlDesk collects, uses, stores, and protects your
             personal and consultation information.
           </p>
 
@@ -403,29 +395,16 @@ export default function PrivacyPage() {
           </p>
 
           <a
-            href="mailto:privacy@medassist.com"
+            href="mailto:privacy@pearl Desk.com"
             className="mt-4 inline-block font-semibold text-blue-700 hover:underline"
           >
-            privacy@medassist.com
+            privacy@pearl Desk.com
           </a>
         </div>
       </section>
 
       {/* Footer */}
-      <footer className="border-t border-slate-200 bg-white px-5 py-7">
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 text-sm text-slate-500 sm:flex-row">
-          <p>© {new Date().getFullYear()} MedAssist. All rights reserved.</p>
-
-          <div className="flex gap-6">
-            <Link href="/terms" className="hover:text-blue-600">
-              Terms & Conditions
-            </Link>
-            <Link href="/privacy" className="font-medium text-blue-600">
-              Privacy Policy
-            </Link>
-          </div>
-        </div>
-      </footer>
+      <Footer />
     </main>
   );
 }

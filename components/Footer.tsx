@@ -1,0 +1,156 @@
+"use client";
+
+import { useContext, useState } from "react";
+import { toast } from "sonner";
+import Link from "next/link";
+import { UserDetailContext } from "@/context/UserDetailContext";
+
+type FooterLink = { label: string; href: string };
+
+// Create these pages before launch, or remove the links.
+const LEGAL_LINKS: FooterLink[] = [
+  { label: "Contact", href: "/contact" },
+  { label: "Privacy Policy", href: "/privacy" },
+  { label: "Terms of Service", href: "/terms" },
+];
+
+const linkClass =
+  "rounded-sm text-sm text-neutral-600 transition-colors hover:text-blue-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 dark:text-neutral-400 dark:hover:text-blue-400 dark:focus-visible:ring-offset-neutral-950";
+
+const Footer = () => {
+  const { userDetail, signOut } = useContext(UserDetailContext);
+  const [signingOut, setSigningOut] = useState(false);
+
+  const handleSignOut = async () => {
+    if (signingOut) return;
+    setSigningOut(true);
+    try {
+      await signOut();
+      toast.success("Signed out successfully");
+    } catch (error) {
+      console.error("Sign out failed:", error);
+      toast.error("Failed to sign out. Please try again.");
+    } finally {
+      setSigningOut(false);
+    }
+  };
+
+  const productLinks: FooterLink[] = [
+    { label: "Home", href: "/" },
+    {
+      label: "Talk to the Assistant",
+      // Signed-in users go straight to the dashboard instead of the sign-in page
+      href: userDetail ? "/dashboard" : "/sign-in",
+    },
+  ];
+
+  return (
+    <footer className="relative mt-20 w-full border-t border-neutral-200 px-4 py-12 dark:border-neutral-800">
+      {/* Matches the accent line used on the home page */}
+      <div
+        aria-hidden
+        className="absolute inset-x-0 top-0 mx-auto h-px w-40 bg-gradient-to-r from-transparent via-blue-500 to-transparent"
+      />
+
+      <div className="mx-auto flex max-w-6xl flex-col gap-10 md:flex-row md:justify-between">
+        {/* Brand */}
+        <div className="max-w-xs">
+          <Link
+            href="/"
+            aria-label="PearlDesk home"
+            className="inline-flex items-center gap-2 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-neutral-950"
+          >
+            <div className="size-7 rounded-full bg-[#F07832]" />
+            <span className="text-xl font-bold text-slate-700 dark:text-slate-300">
+              PearlDesk
+            </span>
+          </Link>
+          <p className="mt-3 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">
+            Your AI dental assistant for guidance and appointment booking,
+            available 24/7.
+          </p>
+        </div>
+
+        {/* Link columns */}
+        <div className="grid grid-cols-2 gap-x-10 gap-y-8 sm:grid-cols-3 sm:gap-x-16">
+          <nav aria-label="Product">
+            <h3 className="text-sm font-semibold text-slate-700 dark:text-slate-300">
+              Product
+            </h3>
+            <ul className="mt-3 space-y-2">
+              {productLinks.map((link) => (
+                <li key={link.label}>
+                  <Link href={link.href} className={linkClass}>
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+
+          <nav aria-label="Account">
+            <h3 className="text-sm font-semibold text-slate-700 dark:text-slate-300">
+              Account
+            </h3>
+            <ul className="mt-3 space-y-2">
+              {userDetail ? (
+                <>
+                  <li>
+                    <Link
+                      href="/dashboard"
+                      className="rounded-sm text-sm font-medium text-blue-600 transition-colors hover:text-blue-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 dark:text-blue-400 dark:hover:text-blue-200 dark:focus-visible:ring-offset-neutral-950"
+                    >
+                      Dashboard
+                    </Link>
+                  </li>
+                  <li>
+                    <button
+                      type="button"
+                      onClick={handleSignOut}
+                      disabled={signingOut}
+                      className="rounded-sm text-sm text-neutral-600 transition-colors hover:text-red-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 dark:text-neutral-400 dark:hover:text-red-400 dark:focus-visible:ring-offset-neutral-950"
+                    >
+                      {signingOut ? "Signing out…" : "Sign out"}
+                    </button>
+                  </li>
+                </>
+              ) : (
+                <li>
+                  <Link href="/sign-in" className={linkClass}>
+                    Sign in
+                  </Link>
+                </li>
+              )}
+            </ul>
+          </nav>
+
+          <nav aria-label="Legal" className="col-span-2 sm:col-span-1">
+            <h3 className="text-sm font-semibold text-slate-700 dark:text-slate-300">
+              Legal
+            </h3>
+            <ul className="mt-3 space-y-2">
+              {LEGAL_LINKS.map((link) => (
+                <li key={link.label}>
+                  <Link href={link.href} className={linkClass}>
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        </div>
+      </div>
+
+      {/* Bottom bar */}
+      <div className="mx-auto mt-10 flex max-w-6xl flex-col gap-2 border-t border-neutral-200 pt-6 text-xs leading-relaxed text-neutral-500 md:flex-row md:items-center md:justify-between dark:border-neutral-800">
+        <p>© {new Date().getFullYear()} PearlDesk. All rights reserved.</p>
+        <p className="max-w-md md:text-right">
+          PearlDesk does not provide medical diagnoses. In an emergency, call your
+          local emergency number.
+        </p>
+      </div>
+    </footer>
+  );
+};
+
+export default Footer;

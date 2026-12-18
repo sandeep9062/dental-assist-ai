@@ -59,7 +59,7 @@ function Avatar({
   return (
     <span
       className={cn(
-        "flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-gradient-to-br from-green-400 to-blue-500 font-semibold text-white",
+        "flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#F07832] font-semibold text-white",
         className,
       )}
     >

@@ -11,23 +11,26 @@ const AppHeader = () => {
   ];
 
   return (
-    <header className="flex items-center justify-between px-6 py-4 bg-white shadow-md border-b border-gray-200">
-      <div className="flex items-center space-x-4">
-        <Image src="/logo.svg" alt="logo" width={150} height={75} />
-        
-      </div>
+    <header className="flex items-center justify-between px-6 py-4 bg-white shadow-md border-b border-[#F07832]">
+      <Link href="/" className="flex items-center gap-2.5">
+        <div className="size-8 rounded-full bg-[#F07832] shadow-sm" />
+        {/* span, not h1: the page already has one h1 */}
+        <span className="text-lg font-bold tracking-tight text-slate-700 md:text-2xl dark:text-slate-200">
+          PearlDesk
+        </span>
+      </Link>
+
       <nav className="hidden md:flex space-x-6">
         {menuOptions.map((option) => (
           <Link
             key={option.id}
             href={option.path}
-            className="text-gray-600 hover:text-teal-700 hover:font-bold cursor-pointer text-base font-medium transition-colors"
+            className="text-[#F07832] hover:bg-[#F07832] hover:text-white hover:font-bold cursor-pointer text-base font-medium transition-colors"
           >
             {option.name}
           </Link>
         ))}
       </nav>
-     
     </header>
   );
 };

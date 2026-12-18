@@ -50,7 +50,7 @@ export function AuthShell({
   return (
     <main className="grid min-h-screen lg:grid-cols-2">
       {/* Brand panel */}
-      <aside className="relative hidden overflow-hidden bg-gradient-to-br from-blue-600 via-blue-500 to-emerald-400 p-12 text-white lg:flex lg:flex-col lg:justify-between">
+      <aside className="relative hidden overflow-hidden bg-[#F07832] p-12 text-white lg:flex lg:flex-col lg:justify-between">
         {/* Decorative shapes */}
         <div className="pointer-events-none absolute -top-24 -right-24 size-96 rounded-full bg-white/10 blur-2xl" />
         <div className="pointer-events-none absolute -bottom-32 -left-20 size-96 rounded-full bg-emerald-300/20 blur-3xl" />
@@ -68,7 +68,7 @@ export function AuthShell({
           className="relative flex w-fit items-center gap-2.5 text-2xl font-bold tracking-tight"
         >
           <span className="size-9 rounded-full bg-white/90 shadow-md ring-4 ring-white/20" />
-          DentAI
+          PearlDesk
         </Link>
 
         <div className="relative max-w-md">
@@ -92,7 +92,7 @@ export function AuthShell({
 
         <p className="relative flex items-start gap-2 text-xs text-white/75">
           <ShieldCheck className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-          DentAI helps with scheduling and general guidance and does not give
+          PearlDesk helps with scheduling and general guidance and does not give
           medical diagnoses. In an emergency, call your local emergency number.
         </p>
       </aside>
@@ -118,8 +118,8 @@ export function AuthShell({
             href="/"
             className="mb-8 flex items-center gap-2.5 text-xl font-bold tracking-tight lg:hidden"
           >
-            <span className="size-8 rounded-full bg-gradient-to-br from-green-400 to-blue-500" />
-            DentAI
+            <span className="size-8 rounded-full bg-[#F07832]" />
+            PearlDesk
           </Link>
 
           <div className="mb-8 space-y-2">

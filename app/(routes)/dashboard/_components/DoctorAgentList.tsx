@@ -7,8 +7,8 @@ import DoctorAgentCard from "./DoctorAgentCard";
 const DoctorAgentList = () => {
   return (
     <section className="px-2 sm:px-4 lg:px-6">
-      <h2 className="text-2xl font-semibold text-teal-700 mb-4 text-center">
-        Meet Our Specialist Doctors
+      <h2 className="text-2xl font-semibold text-[#F07832] mb-4 text-center">
+        PearlDesk Specialist Doctors
       </h2>
       <p className="text-center text-gray-600 mb-6 text-sm">
         Our highly experienced doctors are here to provide expert guidance and personalized care.

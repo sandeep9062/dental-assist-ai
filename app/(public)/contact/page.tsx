@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import Image from "next/image";
+import { useContext } from "react";
+import { toast } from "sonner";
 import {
   ArrowRight,
   Clock,
@@ -17,9 +19,15 @@ import {
   Sparkles,
 } from "lucide-react";
 
+import { UserDetailContext } from "@/context/UserDetailContext";
+import Navbar from "@/components/Navbar";
+
 export default function ContactPage() {
+  const { userDetail, loading, refreshUser, signOut } = useContext(UserDetailContext);
+
   return (
     <main className="min-h-screen overflow-hidden bg-[#FFFBF7] text-slate-800">
+      <Navbar />
       {/* Hero Section */}
       <section className="relative overflow-hidden bg-[#FFF3E8]">
         <div className="absolute -right-24 -top-24 h-96 w-96 rounded-full bg-orange-200/40 blur-3xl" />
@@ -29,7 +37,7 @@ export default function ContactPage() {
           <div>
             <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-orange-200 bg-white/80 px-4 py-2 text-sm font-semibold text-orange-700 shadow-sm">
               <HeartPulse size={17} />
-              DentAI Support Center
+              PearlDesk Support Center
               <span className="h-2 w-2 rounded-full bg-green-500" />
             </div>
 

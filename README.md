@@ -1,4 +1,4 @@
-# MedAssist - Fixed Authentication Issue
+# DentAssist-AI - Fixed Authentication Issue
 
 ## Issue: User logged in still showing "unauthorised"
 

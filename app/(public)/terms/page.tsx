@@ -1,4 +1,8 @@
+"use client";
+
 import Link from "next/link";
+import { useContext } from "react";
+import { toast } from "sonner";
 import {
   ArrowLeft,
   ShieldCheck,
@@ -8,7 +12,12 @@ import {
   CreditCard,
   UserCheck,
   Scale,
+  HeartPulse,
 } from "lucide-react";
+
+import { UserDetailContext } from "@/context/UserDetailContext";
+import Navbar from "@/components/Navbar";
+import Footer from "@/components/Footer";
 
 const sections = [
   {
@@ -17,7 +26,7 @@ const sections = [
     icon: FileText,
     content: (
       <>
-        By accessing or using MedAssist, you agree to these Terms and
+        By accessing or using PearlDesk, you agree to these Terms and
         Conditions. If you do not agree with any part of these terms, please
         discontinue using our platform.
       </>
@@ -29,7 +38,7 @@ const sections = [
     icon: Stethoscope,
     content: (
       <>
-        MedAssist is an AI-powered healthcare assistance platform that provides
+        PearlDesk is an AI-powered healthcare assistance platform that provides
         voice-based interactions, general health information, and AI-generated
         consultation summaries. Our platform is designed to support users in
         understanding health-related topics.
@@ -43,7 +52,7 @@ const sections = [
     content: (
       <>
         <strong>
-          MedAssist is not a substitute for professional medical advice,
+          PearlDesk is not a substitute for professional medical advice,
           diagnosis, or treatment.
         </strong>{" "}
         Our AI-generated responses may contain inaccuracies or incomplete
@@ -57,7 +66,7 @@ const sections = [
             Do not disregard professional medical advice based on AI-generated
             information.
           </li>
-          <li>Do not use MedAssist for medical emergencies.</li>
+          <li>Do not use PearlDesk for medical emergencies.</li>
           <li>
             For emergencies, contact your local emergency services immediately.
           </li>
@@ -106,7 +115,7 @@ const sections = [
     icon: Stethoscope,
     content: (
       <>
-        MedAssist uses artificial intelligence and third-party services to
+        PearlDesk uses artificial intelligence and third-party services to
         provide conversational experiences. AI-generated information is provided
         for informational purposes and may not always be accurate, complete, or
         appropriate for your individual circumstances.
@@ -142,7 +151,7 @@ const sections = [
     title: "8. Service Availability",
     content: (
       <>
-        We aim to keep MedAssist available and reliable. However, we do not
+        We aim to keep PearlDesk available and reliable. However, we do not
         guarantee uninterrupted access. Maintenance, technical failures,
         third-party service outages, or other circumstances may temporarily
         affect availability.
@@ -155,7 +164,7 @@ const sections = [
     icon: Scale,
     content: (
       <>
-        To the extent permitted by applicable law, MedAssist and its operators
+        To the extent permitted by applicable law, PearlDesk and its operators
         shall not be liable for indirect, incidental, or consequential damages
         arising from your use of the platform, reliance on AI-generated
         information, or temporary service interruptions.
@@ -180,7 +189,7 @@ const sections = [
       <>
         We may update these Terms and Conditions from time to time. Updated
         terms will be published on this page with a revised effective date.
-        Continued use of MedAssist after changes means you accept the updated
+        Continued use of PearlDesk after changes means you accept the updated
         terms, to the extent permitted by law.
       </>
     ),
@@ -199,29 +208,12 @@ const sections = [
 ];
 
 export default function TermsPage() {
+  const { userDetail, loading, refreshUser, signOut } =
+    useContext(UserDetailContext);
+
   return (
     <main className="min-h-screen bg-slate-50 text-slate-800">
-      {/* Header */}
-      <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-5 sm:px-8">
-          <Link href="/" className="flex items-center gap-2">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-600 text-white">
-              <Stethoscope size={22} />
-            </div>
-            <span className="text-xl font-bold tracking-tight text-slate-900">
-              MedAssist
-            </span>
-          </Link>
-
-          <Link
-            href="/"
-            className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-4 py-2 text-sm font-medium transition hover:bg-slate-100"
-          >
-            <ArrowLeft size={16} />
-            Back to Home
-          </Link>
-        </div>
-      </header>
+      <Navbar />
 
       {/* Hero */}
       <section className="bg-gradient-to-br from-blue-700 to-indigo-800 px-5 py-16 text-white sm:px-8">
@@ -236,7 +228,7 @@ export default function TermsPage() {
           </h1>
 
           <p className="mt-5 max-w-2xl text-base leading-7 text-blue-100 sm:text-lg">
-            Please read these terms carefully before using MedAssist. They
+            Please read these terms carefully before using PearlDesk. They
             explain your rights, responsibilities, and the conditions governing
             your use of our AI healthcare platform.
           </p>
@@ -260,7 +252,7 @@ export default function TermsPage() {
                 Important Medical Notice
               </h2>
               <p className="mt-1 text-sm leading-6 text-amber-800">
-                MedAssist provides AI-powered healthcare information, not
+                PearlDesk provides AI-powered healthcare information, not
                 professional medical diagnosis or treatment. Always seek advice
                 from a qualified healthcare provider.
               </p>
@@ -327,28 +319,15 @@ export default function TermsPage() {
             contact our support team.
           </p>
           <a
-            href="mailto:support@medassist.com"
+            href="mailto:support@pearl Desk.com"
             className="mt-4 inline-block font-semibold text-blue-700 hover:underline"
           >
-            support@medassist.com
+            support@pearldesk.com
           </a>
         </div>
       </section>
 
-      {/* Footer */}
-      <footer className="border-t border-slate-200 bg-white px-5 py-7">
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 text-sm text-slate-500 sm:flex-row">
-          <p>© {new Date().getFullYear()} MedAssist. All rights reserved.</p>
-          <div className="flex gap-6">
-            <Link href="/privacy" className="hover:text-blue-600">
-              Privacy Policy
-            </Link>
-            <Link href="/terms" className="font-medium text-blue-600">
-              Terms & Conditions
-            </Link>
-          </div>
-        </div>
-      </footer>
+      <Footer />
     </main>
   );
 }

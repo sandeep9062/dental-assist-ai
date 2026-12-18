@@ -49,7 +49,7 @@ const DoctorAgentCard = ({ doctor }: Props) => {
   };
 
   return (
-    <div className="group relative flex flex-col justify-between bg-white border border-teal-300 rounded-xl shadow-md transition-transform duration-300 hover:scale-[1.02] hover:shadow-teal-500/30 hover:shadow-xl overflow-hidden max-w-sm w-full">
+    <div className="group relative flex flex-col justify-between bg-white border border-[#F07832] rounded-xl shadow-md transition-transform duration-300 hover:scale-[1.02] hover:shadow-[#F07832]/30 hover:shadow-xl overflow-hidden max-w-sm w-full">
       <div className="p-1">
         <Image
           src={doctor.image}
@@ -59,7 +59,7 @@ const DoctorAgentCard = ({ doctor }: Props) => {
           className="rounded-lg object-fit w-full h-52"
         />
         <div className="text-center mt-4">
-          <h3 className="text-lg font-bold text-teal-700">{doctor.name}</h3>
+          <h3 className="text-lg font-bold text-[#F07832]">{doctor.name}</h3>
           <p className="text-gray-600 font-semibold text-sm mt-1">{doctor.specialist}</p>
           <p className="text-gray-700 text-sm mt-2">{doctor.description}</p>
         </div>
@@ -67,7 +67,7 @@ const DoctorAgentCard = ({ doctor }: Props) => {
 
       <div className="p-4 pt-0 mt-auto">
         <Button
-          className="w-full bg-teal-600 hover:bg-teal-700 text-white text-sm transition-all duration-200"
+          className="w-full bg-[#F07832] hover:bg-[#E86620] text-white text-sm transition-all duration-200"
           onClick={handleCallRequest}
         >
           Start Consultation
@@ -75,7 +75,7 @@ const DoctorAgentCard = ({ doctor }: Props) => {
       </div>
 
       {/* Hover Effect - Medical glow */}
-      <div className="absolute inset-0 bg-teal-50 opacity-0 group-hover:opacity-5 transition-opacity duration-300 pointer-events-none" />
+      <div className="absolute inset-0 bg-[#F07832] opacity-0 group-hover:opacity-50 transition-opacity duration-300 pointer-events-none" />
     </div>
   );
 };
