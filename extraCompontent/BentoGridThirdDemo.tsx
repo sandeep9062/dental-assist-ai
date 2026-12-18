@@ -9,9 +9,12 @@ import {
   IconNotes,
   IconVaccineBottle,
 } from "@tabler/icons-react";
+
+import { useContext } from "react";
 import { motion } from "framer-motion";
 import { BentoGrid, BentoGridItem } from "@/components/ui/bento-grid";
-
+// User detail context from provider
+import { UserDetailContext } from "@/context/UserDetailContext";
 type SessionItem = {
   id: number;
   notes: string;
@@ -32,10 +35,12 @@ type SessionItem = {
 export function MedAssistBentoGrid() {
   const [recentSessionData, setRecentSessionData] = useState<SessionItem[]>([]);
   const [loading, setLoading] = useState(true);
-
+  const { userDetail } = useContext(UserDetailContext);
   const fetchSessionList = async () => {
     try {
-      const result = await axios.get("/api/session-chat?sessionId=all");
+      const result = await axios.get("/api/session-chat?sessionId=all", {
+        withCredentials: true,
+      });
       setRecentSessionData(result.data);
     } catch (error) {
       console.error("Failed to fetch history list:", error);
@@ -45,8 +50,10 @@ export function MedAssistBentoGrid() {
   };
 
   useEffect(() => {
+    if (!userDetail) return;
+
     fetchSessionList();
-  }, []);
+  }, [userDetail]);
 
   const items = [
     {
@@ -159,14 +166,21 @@ const HealthSkeletonTwo = ({ session }: { session?: SessionItem }) => (
     {session ? (
       <>
         <p className="text-xs text-gray-700 dark:text-gray-300">
-          Active Doctor: <strong>{session.selectedDoctor.name}</strong>
+          Active Doctor:{" "}
+          <strong>
+            {session?.selectedDoctor?.name || "No doctor selected"}
+          </strong>
         </p>
+
         <p className="text-xs text-gray-600 dark:text-gray-400">
-          Specialization: {session.selectedDoctor.specialist}
+          Specialization:{" "}
+          {session?.selectedDoctor?.specialist || "Not available"}
         </p>
       </>
     ) : (
-      <p className="text-xs text-gray-600 dark:text-gray-400">No session data</p>
+      <p className="text-xs text-gray-600 dark:text-gray-400">
+        No session data
+      </p>
     )}
   </motion.div>
 );
@@ -175,7 +189,9 @@ const HealthSkeletonThree = () => (
   <motion.div className="flex flex-col justify-center items-center w-full h-full p-4 bg-purple-50/30 dark:bg-purple-900/20 rounded-lg space-y-3">
     <h3 className="text-purple-600 font-semibold text-sm">Vitals Overview</h3>
     <div className="flex flex-col items-center">
-      <p className="text-xs text-gray-700 dark:text-gray-300">Heart Rate: 76 bpm</p>
+      <p className="text-xs text-gray-700 dark:text-gray-300">
+        Heart Rate: 76 bpm
+      </p>
       <p className="text-xs text-gray-700 dark:text-gray-300">
         Blood Pressure: 120/80 mmHg
       </p>

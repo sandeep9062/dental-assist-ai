@@ -5,7 +5,8 @@ import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import AddNewSession from "./AddNewSession";
 //import SuggestedDoctor from "./SuggestedDoctor";
-
+import { UserDetailContext } from "@/context/UserDetailContext";
+import { useContext } from "react";
 type SessionItem = {
   id: number;
   notes: string;
@@ -21,21 +22,24 @@ type SessionItem = {
 
 const HistoryList = () => {
   const [historyList, setHistoryList] = useState<SessionItem[]>([]);
+  const { userDetail } = useContext(UserDetailContext);
 
-  
   const fetchHistoryList = async () => {
     try {
-      const result = await axios.get("/api/session-chat?sessionId=all");
+      const result = await axios.get("/api/session-chat?sessionId=all", {
+        withCredentials: true,
+      });
       console.log("History List Result:", result.data);
       setHistoryList(result.data);
     } catch (error) {
       console.error("Failed to fetch history list:", error);
     }
   };
-
   useEffect(() => {
+    if (!userDetail) return;
+
     fetchHistoryList();
-  }, []);
+  }, [userDetail]);
 
   return (
     <div className="space-y-4">
@@ -57,7 +61,6 @@ const HistoryList = () => {
           <AddNewSession />
         </div>
       ) : (
-        
         historyList.map((item) => (
           <div
             key={item.id}

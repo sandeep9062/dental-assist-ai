@@ -1,0 +1,27 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1797598145290,
+      "tag": "0000_blue_maximus",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797605344090,
+      "tag": "0001_fuzzy_vulcan",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797605613805,
+      "tag": "0002_sudden_power_pack",
+      "breakpoints": true
+    }
+  ]
+}

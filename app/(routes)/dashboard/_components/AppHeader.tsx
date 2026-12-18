@@ -1,7 +1,6 @@
 import React from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { UserButton } from "@clerk/nextjs";
 
 const AppHeader = () => {
   const menuOptions = [
@@ -28,7 +27,6 @@ const AppHeader = () => {
           </Link>
         ))}
       </nav>
-      <UserButton/>
      
     </header>
   );

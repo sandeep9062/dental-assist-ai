@@ -1,0 +1,1 @@
+ALTER TABLE "chatsessions" ALTER COLUMN "selectedDoctor" SET DATA TYPE jsonb;

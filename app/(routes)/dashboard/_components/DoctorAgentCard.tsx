@@ -29,10 +29,11 @@ const DoctorAgentCard = ({ doctor }: Props) => {
     try {
       const res = await fetch("/api/session-chat", {
         method: "POST",
+        credentials: "include",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           selectedDoctor: doctor,
-          notes:doctor.description,
+          notes: doctor.description,
         }),
       });
 
@@ -43,7 +44,7 @@ const DoctorAgentCard = ({ doctor }: Props) => {
       router.push(`/dashboard/medical-agent/${data.sessionId}`);
     } catch (error) {
       toast.error("Something went wrong. Please try again.");
-      console.log("agenet card",error)
+      console.log("agenet card", error);
     }
   };
 

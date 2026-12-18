@@ -56,6 +56,7 @@ const AddNewSession = () => {
           notes: symptomsNote,
           selectedDoctor: suggestedDoctor,
         }),
+        credentials: "include",
       });
 
       const data = await res.json();

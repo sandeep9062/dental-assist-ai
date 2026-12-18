@@ -1,9 +1,8 @@
 import React from "react";
 import HistoryList from "./_components/HistoryList";
-//import { Button } from "@/components/ui/button";
+
 import DoctorAgentList from "./_components/DoctorAgentList";
 import AddNewSession from "./_components/AddNewSession";
-
 
 const Dashboard = () => {
   return (
@@ -24,9 +23,6 @@ const Dashboard = () => {
         </h2>
         <HistoryList />
       </div>
-
-
-
       <div>
         <DoctorAgentList />
       </div>{" "}

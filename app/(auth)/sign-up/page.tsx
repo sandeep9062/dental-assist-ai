@@ -1,0 +1,259 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+import {
+  AlertCircle,
+  Eye,
+  EyeOff,
+  Loader2,
+  Lock,
+  Mail,
+  Phone,
+  User,
+} from "lucide-react";
+import { toast } from "sonner";
+
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { AuthShell } from "@/components/auth/AuthShell";
+import { cn } from "@/lib/utils";
+
+const signUpSchema = z.object({
+  fullName: z.string().trim().min(2, "Full name must be at least 2 characters"),
+  email: z
+    .string()
+    .min(1, "Email is required")
+    .email("Please enter a valid email address"),
+  phone: z
+    .string()
+    .trim()
+    .optional()
+    .refine((v) => !v || /^\+?[0-9\s\-()]{7,15}$/.test(v), {
+      message: "Please enter a valid phone number",
+    }),
+  password: z
+    .string()
+    .min(1, "Password is required")
+    .min(6, "Password must be at least 6 characters"),
+});
+
+type SignUpValues = z.infer<typeof signUpSchema>;
+
+const iconClass =
+  "pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground transition-colors group-focus-within:text-primary";
+const inputError = "border-destructive focus-visible:ring-destructive";
+
+export default function SignUpPage() {
+  const router = useRouter();
+  const [serverError, setServerError] = useState<string | null>(null);
+  const [showPassword, setShowPassword] = useState(false);
+
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+  } = useForm<SignUpValues>({
+    resolver: zodResolver(signUpSchema),
+    defaultValues: { fullName: "", email: "", phone: "", password: "" },
+  });
+
+  const onSubmit = async (data: SignUpValues) => {
+    setServerError(null);
+    try {
+      const res = await fetch("/api/auth/signup", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          fullName: data.fullName,
+          email: data.email,
+          phone: data.phone || undefined,
+          password: data.password,
+        }),
+        credentials: "include",
+      });
+
+      const result = await res.json().catch(() => ({}));
+
+      if (!res.ok) {
+        setServerError(result.error || "Could not create your account");
+        toast.error(result.error || "Could not create your account");
+        return;
+      }
+
+      toast.success("Account created successfully");
+      router.push("/dashboard");
+      router.refresh();
+    } catch (err) {
+      console.error("Sign up error:", err);
+      setServerError("Something went wrong. Please try again.");
+      toast.error("Something went wrong. Please try again.");
+    }
+  };
+
+  return (
+    <AuthShell
+      title="Create your account"
+      description="Enter your details to get started in under a minute."
+      footer={
+        <>
+          Already have an account?{" "}
+          <Link
+            href="/sign-in"
+            className="font-medium text-primary underline-offset-4 hover:underline"
+          >
+            Sign in
+          </Link>
+        </>
+      }
+    >
+      <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-5">
+        {serverError && (
+          <div
+            role="alert"
+            className="flex items-start gap-2 rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive"
+          >
+            <AlertCircle
+              className="mt-0.5 size-4 shrink-0"
+              aria-hidden="true"
+            />
+            <span>{serverError}</span>
+          </div>
+        )}
+
+        {/* Full name */}
+        <div className="space-y-2">
+          <Label htmlFor="fullName">Full name</Label>
+          <div className="group relative">
+            <User className={iconClass} aria-hidden="true" />
+            <Input
+              id="fullName"
+              type="text"
+              placeholder="Jane Doe"
+              autoComplete="name"
+              autoFocus
+              aria-invalid={!!errors.fullName}
+              aria-describedby={errors.fullName ? "fullName-error" : undefined}
+              className={cn("h-11 pl-10", errors.fullName && inputError)}
+              {...register("fullName")}
+            />
+          </div>
+          {errors.fullName && (
+            <p id="fullName-error" className="text-sm text-destructive">
+              {errors.fullName.message}
+            </p>
+          )}
+        </div>
+
+        {/* Email */}
+        <div className="space-y-2">
+          <Label htmlFor="email">Email address</Label>
+          <div className="group relative">
+            <Mail className={iconClass} aria-hidden="true" />
+            <Input
+              id="email"
+              type="email"
+              placeholder="you@example.com"
+              autoComplete="email"
+              aria-invalid={!!errors.email}
+              aria-describedby={errors.email ? "email-error" : undefined}
+              className={cn("h-11 pl-10", errors.email && inputError)}
+              {...register("email")}
+            />
+          </div>
+          {errors.email && (
+            <p id="email-error" className="text-sm text-destructive">
+              {errors.email.message}
+            </p>
+          )}
+        </div>
+
+        {/* Phone */}
+        <div className="space-y-2">
+          <Label htmlFor="phone">
+            Phone{" "}
+            <span className="font-normal text-muted-foreground">
+              (optional)
+            </span>
+          </Label>
+          <div className="group relative">
+            <Phone className={iconClass} aria-hidden="true" />
+            <Input
+              id="phone"
+              type="tel"
+              placeholder="+91 98765 43210"
+              autoComplete="tel"
+              aria-invalid={!!errors.phone}
+              aria-describedby={errors.phone ? "phone-error" : undefined}
+              className={cn("h-11 pl-10", errors.phone && inputError)}
+              {...register("phone")}
+            />
+          </div>
+          {errors.phone && (
+            <p id="phone-error" className="text-sm text-destructive">
+              {errors.phone.message}
+            </p>
+          )}
+        </div>
+
+        {/* Password */}
+        <div className="space-y-2">
+          <Label htmlFor="password">Password</Label>
+          <div className="group relative">
+            <Lock className={iconClass} aria-hidden="true" />
+            <Input
+              id="password"
+              type={showPassword ? "text" : "password"}
+              placeholder="At least 6 characters"
+              autoComplete="new-password"
+              aria-invalid={!!errors.password}
+              aria-describedby={errors.password ? "password-error" : undefined}
+              className={cn("h-11 pr-11 pl-10", errors.password && inputError)}
+              {...register("password")}
+            />
+            <button
+              type="button"
+              onClick={() => setShowPassword((v) => !v)}
+              aria-label={showPassword ? "Hide password" : "Show password"}
+              className="absolute top-1/2 right-3 -translate-y-1/2 rounded p-1 text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            >
+              {showPassword ? (
+                <EyeOff className="size-4" />
+              ) : (
+                <Eye className="size-4" />
+              )}
+            </button>
+          </div>
+          {errors.password && (
+            <p id="password-error" className="text-sm text-destructive">
+              {errors.password.message}
+            </p>
+          )}
+        </div>
+
+        <Button
+          type="submit"
+          size="lg"
+          className="h-11 w-full text-base transition-all duration-300 hover:-translate-y-0.5"
+          disabled={isSubmitting}
+        >
+          {isSubmitting ? (
+            <>
+              <Loader2 className="mr-2 size-4 animate-spin" />
+              Creating account...
+            </>
+          ) : (
+            "Create account"
+          )}
+        </Button>
+      </form>
+    </AuthShell>
+  );
+}

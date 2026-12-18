@@ -45,6 +45,7 @@ const SuggestedDoctor = () => {
           notes,
           selectedDoctor: suggestedDoctor, // ✅ Only send name (string)
         }),
+        credentials: "include",
       });
 
       const data = await res.json();

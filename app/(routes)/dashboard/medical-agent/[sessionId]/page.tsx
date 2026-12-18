@@ -53,7 +53,7 @@ const MedicalVoiceAgent = () => {
   const fetchSessionDetails = async () => {
     setIsLoading(true);
     try {
-      const response = await axios.get(`/api/session-chat?sessionId=${sessionId}`);
+      const response = await axios.get(`/api/session-chat?sessionId=${sessionId}`, { withCredentials: true });
       setSessionDetail(response.data);
     } catch (error) {
       console.error("Session fetch error:", error);
