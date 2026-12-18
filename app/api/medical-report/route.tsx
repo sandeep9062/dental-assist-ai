@@ -52,10 +52,17 @@ export async function POST(req: NextRequest) {
   try {
     const { sessionId, sessionDetail, messages } = await req.json();
 
+    if (!process.env.GEMINI_API_KEY || process.env.GEMINI_API_KEY.includes("YOUR_GEMINI_API_KEY_HERE")) {
+      return NextResponse.json(
+        { error: "GEMINI_API_KEY is not configured. Add a valid key from https://aistudio.google.com/app/apikey to .env" },
+        { status: 500 },
+      );
+    }
+
     const userInput = `AI Doctor Agent Info: ${JSON.stringify(sessionDetail)}\nConversation: ${JSON.stringify(messages)}`;
     const fullPrompt = `${REPORT_GEN_PROMPT}\n\n${userInput}`;
 
-    const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
+    const model = genAI.getGenerativeModel({ model: "gemini-3.5-flash-lite" });
 
     const result = await model.generateContent(fullPrompt);
     const responseText = result.response.text();

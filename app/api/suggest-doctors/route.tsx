@@ -22,12 +22,19 @@ id, name, image, specialist, description, agentPrompt, voiceId.
 export async function POST(req: NextRequest) {
   const { notes } = await req.json();
 
+  if (!process.env.GEMINI_API_KEY || process.env.GEMINI_API_KEY.includes("YOUR_GEMINI_API_KEY_HERE")) {
+    return NextResponse.json(
+      { error: "GEMINI_API_KEY is not configured. Add a valid key from https://aistudio.google.com/app/apikey to .env" },
+      { status: 500 },
+    );
+  }
+
   let retries = 0;
   let lastError = "";
 
   while (retries <= MAX_RETRIES) {
     try {
-      const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
+      const model = genAI.getGenerativeModel({ model: "gemini-3.5-flash-lite" });
 
       const result = await model.generateContent(prompt(notes));
       const text = result.response.text();

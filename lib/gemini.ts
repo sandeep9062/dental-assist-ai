@@ -1,6 +1,9 @@
 // lib/gemini.ts
 export async function generateDoctorSuggestion(notes: string, agents: any[]) {
     const API_KEY = process.env.GEMINI_API_KEY!;
+    if (!API_KEY || API_KEY.includes("YOUR_GEMINI_API_KEY_HERE")) {
+      throw new Error("GEMINI_API_KEY is not configured. Add a valid key from https://aistudio.google.com/app/apikey to .env");
+    }
     const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-pro:generateContent?key=${API_KEY}`;
   
     const prompt = `
