@@ -2,13 +2,14 @@
 
 import axios from "axios";
 import { useParams, useRouter } from "next/navigation";
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { doctorAgent } from "../../_components/DoctorAgentCard";
-import { Circle, Loader, Phone, PhoneOff } from "lucide-react";
+import { Info, Loader2, Mic, MicOff, Phone, PhoneOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import Image from "next/image";
 import Vapi from "@vapi-ai/web";
 import { toast } from "sonner";
+import { cn } from "@/lib/utils";
 
 type SessionDetails = {
   id: number;
@@ -24,36 +25,61 @@ type Message = {
   text: string;
 };
 
+const formatTime = (totalSeconds: number) => {
+  const m = Math.floor(totalSeconds / 60)
+    .toString()
+    .padStart(2, "0");
+  const s = (totalSeconds % 60).toString().padStart(2, "0");
+  return `${m}:${s}`;
+};
+
 const MedicalVoiceAgent = () => {
   const [callStarted, setCallStarted] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
+  const [connecting, setConnecting] = useState(false);
+  const [isLoading, setIsLoading] = useState(false); // loading the session
+  const [ending, setEnding] = useState(false); // ending call + report
+  const [muted, setMuted] = useState(false);
+  const [seconds, setSeconds] = useState(0);
   const [currentRole, setCurrentRole] = useState<string | null>(null);
   const [liveTranscript, setLiveTranscript] = useState<string>("");
   const [messages, setMessages] = useState<Message[]>([]);
-  const [sessionDetail, setSessionDetail] = useState<SessionDetails | null>(null);
-  const [vapiInstance, setVapiInstance] = useState<any>(null);
+  const [sessionDetail, setSessionDetail] = useState<SessionDetails | null>(
+    null,
+  );
+
+  // A ref (not state) so the unmount cleanup always sees the live instance
+  const vapiRef = useRef<any>(null);
+  const transcriptEndRef = useRef<HTMLDivElement | null>(null);
 
   const router = useRouter();
   const { sessionId } = useParams();
 
-  const cleanupVapi = () => {
-    if (vapiInstance) {
+  const cleanupVapi = useCallback(() => {
+    const vapi = vapiRef.current;
+    if (vapi) {
       try {
-        vapiInstance.removeAllListeners?.();
-        vapiInstance.stop?.();
-        vapiInstance.destroy?.();
+        vapi.removeAllListeners?.();
+        vapi.stop?.();
+        vapi.destroy?.();
       } catch (err) {
         console.warn("Vapi cleanup error:", err);
       }
-      setCallStarted(false);
-      setVapiInstance(null);
+      vapiRef.current = null;
     }
-  };
+    setCallStarted(false);
+    setConnecting(false);
+    setMuted(false);
+    setCurrentRole(null);
+    setLiveTranscript("");
+  }, []);
 
-  const fetchSessionDetails = async () => {
+  const fetchSessionDetails = useCallback(async () => {
     setIsLoading(true);
     try {
-      const response = await axios.get(`/api/session-chat?sessionId=${sessionId}`, { withCredentials: true });
+      const response = await axios.get(
+        `/api/session-chat?sessionId=${sessionId}`,
+        { withCredentials: true },
+      );
       setSessionDetail(response.data);
     } catch (error) {
       console.error("Session fetch error:", error);
@@ -61,7 +87,7 @@ const MedicalVoiceAgent = () => {
     } finally {
       setIsLoading(false);
     }
-  };
+  }, [sessionId]);
 
   const startCall = () => {
     if (!sessionDetail) {
@@ -69,7 +95,7 @@ const MedicalVoiceAgent = () => {
       return;
     }
 
-    if (callStarted || vapiInstance) {
+    if (callStarted || connecting || vapiRef.current) {
       toast.warning("Call already in progress.");
       return;
     }
@@ -87,38 +113,20 @@ const MedicalVoiceAgent = () => {
       return;
     }
 
-    cleanupVapi();
-
     const vapi = new Vapi(apiKey);
-    setVapiInstance(vapi);
+    vapiRef.current = vapi;
+    setConnecting(true);
+    setSeconds(0);
 
-    try {
-      vapi.start({
-        name: "Medical Doctor Voice Agent",
-        firstMessage: `Hi! I'm Dr. ${selectedDoctor.name}. How can I assist you today?`,
-        transcriber: { provider: "assembly-ai", language: "en" },
-        voice: { provider: "playht", voiceId: selectedDoctor.voiceId },
-        model: {
-          provider: "openai",
-          model: "gpt-4",
-          messages: [
-            { role: "system", content: selectedDoctor.agentPrompt },
-          ],
-        },
-      });
-    } catch (error) {
-      console.error("Vapi start error:", error);
-      toast.error("Failed to start the voice agent.");
-      return;
-    }
-
-    vapi.on("call-start", () => setCallStarted(true));
+    // Register listeners before starting, so no early event is missed
+    vapi.on("call-start", () => {
+      setConnecting(false);
+      setCallStarted(true);
+    });
     vapi.on("call-end", () => {
-      setCallStarted(false);
       cleanupVapi();
     });
-
-    vapi.on("message", (message) => {
+    vapi.on("message", (message: any) => {
       if (message.type === "transcript") {
         const { role, transcriptType, transcript } = message;
         if (transcriptType === "partial") {
@@ -131,28 +139,42 @@ const MedicalVoiceAgent = () => {
         }
       }
     });
-
     vapi.on("speech-start", () => setCurrentRole("assistant"));
     vapi.on("speech-end", () => setCurrentRole("user"));
-    vapi.on("error", (err) => {
+    vapi.on("error", (err: unknown) => {
       console.error("Vapi runtime error:", err);
       toast.error("Call error occurred.");
       cleanupVapi();
     });
+
+    try {
+      vapi.start({
+        name: "Medical Doctor Voice Agent",
+        firstMessage: `Hi! I'm Dr. ${selectedDoctor.name}. How can I assist you today?`,
+        transcriber: { provider: "assembly-ai", language: "en" },
+        voice: { provider: "playht", voiceId: selectedDoctor.voiceId },
+        model: {
+          provider: "openai",
+          model: "gpt-4",
+          messages: [{ role: "system", content: selectedDoctor.agentPrompt }],
+        },
+      });
+    } catch (error) {
+      console.error("Vapi start error:", error);
+      toast.error("Failed to start the voice agent.");
+      cleanupVapi();
+    }
   };
 
-  const endCall = async () => {
-    setIsLoading(true);
+  const toggleMute = () => {
+    const vapi = vapiRef.current;
+    if (!vapi) return;
+    const next = !muted;
     try {
-      cleanupVapi();
-      await generateReport();
-      toast.success("Medical report generated successfully.");
-      router.replace("/dashboard");
-    } catch (error) {
-      console.error("End call error:", error);
-      toast.error("Failed to end call or generate report.");
-    } finally {
-      setIsLoading(false);
+      vapi.setMuted?.(next);
+      setMuted(next);
+    } catch (err) {
+      console.warn("Mute error:", err);
     }
   };
 
@@ -171,81 +193,285 @@ const MedicalVoiceAgent = () => {
     }
   };
 
+  const endCall = async () => {
+    setEnding(true);
+    try {
+      cleanupVapi();
+      await generateReport();
+      toast.success("Medical report generated successfully.");
+      router.replace("/dashboard");
+    } catch (error) {
+      console.error("End call error:", error);
+      toast.error("Failed to end call or generate report.");
+    } finally {
+      setEnding(false);
+    }
+  };
+
   useEffect(() => {
     fetchSessionDetails();
     return () => cleanupVapi();
-  }, [sessionId]);
+  }, [fetchSessionDetails, cleanupVapi]);
+
+  // Call timer
+  useEffect(() => {
+    if (!callStarted) return;
+    const id = setInterval(() => setSeconds((s) => s + 1), 1000);
+    return () => clearInterval(id);
+  }, [callStarted]);
+
+  // Keep the transcript scrolled to the newest line
+  useEffect(() => {
+    transcriptEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages, liveTranscript]);
+
+  const doctor = sessionDetail?.selectedDoctor;
+  const speaker = (role: string) =>
+    role === "assistant" ? (doctor?.name ?? "Dentist") : "You";
+  const doctorSpeaking = callStarted && currentRole === "assistant";
+
+  const statusLabel = connecting
+    ? "Connecting..."
+    : callStarted
+      ? "Connected"
+      : "Not connected";
 
   return (
-    <div className="md-w-full mx-auto p-6 bg-white rounded-2xl shadow-xl space-y-6 mt-10 border border-blue-100">
-      <div className="flex justify-between items-center">
-        <h2 className="flex items-center gap-2 text-blue-600 font-semibold text-sm">
-          <Circle className={`w-4 h-4 rounded-2xl ${callStarted ? "bg-green-500" : "bg-red-500"}`} />
-          {callStarted ? "Connected" : "Not Connected"}
-        </h2>
-        <span className="text-gray-400 text-xs">11:12</span>
+    <div className="relative mx-auto mt-6 w-full max-w-xl overflow-hidden rounded-2xl border border-neutral-200 bg-white/60 p-5 shadow-xl shadow-neutral-900/5 backdrop-blur-sm md:mt-10 md:p-7 dark:border-neutral-800 dark:bg-neutral-900/60 dark:shadow-black/30">
+      {/* Accent line + glow, same as the rest of the app */}
+      <div
+        aria-hidden
+        className="absolute inset-x-0 top-0 mx-auto h-px w-40 bg-gradient-to-r from-transparent via-blue-500 to-transparent"
+      />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute left-1/2 top-0 h-40 w-96 -translate-x-1/2 rounded-full bg-blue-500/10 blur-3xl"
+      />
+
+      <div className="relative space-y-6">
+        {/* Status bar */}
+        <div className="flex items-center justify-between">
+          <p
+            role="status"
+            className="inline-flex items-center gap-2 rounded-full border border-neutral-200 px-3 py-1 text-xs font-medium text-neutral-600 dark:border-neutral-800 dark:text-neutral-400"
+          >
+            <span className="relative flex size-2">
+              {callStarted && (
+                <span className="absolute inline-flex size-full rounded-full bg-green-500 opacity-60 motion-safe:animate-ping" />
+              )}
+              <span
+                className={cn(
+                  "relative inline-flex size-2 rounded-full",
+                  callStarted
+                    ? "bg-green-500"
+                    : connecting
+                      ? "bg-amber-500"
+                      : "bg-neutral-400",
+                )}
+              />
+            </span>
+            {statusLabel}
+          </p>
+          <span
+            className="font-mono text-sm tabular-nums text-neutral-500"
+            aria-label="Call duration"
+          >
+            {formatTime(seconds)}
+          </span>
+        </div>
+
+        {isLoading ? (
+          <div
+            className="flex flex-col items-center gap-3 py-16 text-sm text-neutral-500"
+            aria-busy="true"
+          >
+            <Loader2
+              className="size-6 animate-spin text-blue-500"
+              aria-hidden
+            />
+            Loading session details...
+          </div>
+        ) : sessionDetail && doctor ? (
+          <>
+            {/* Doctor */}
+            <div className="flex flex-col items-center space-y-3 text-center">
+              <div className="relative">
+                {doctorSpeaking && (
+                  <span
+                    aria-hidden
+                    className="absolute -inset-2 rounded-full bg-blue-500/20 motion-safe:animate-pulse"
+                  />
+                )}
+                <Image
+                  src={doctor.image}
+                  alt={`Portrait of ${doctor.name}`}
+                  width={120}
+                  height={120}
+                  className={cn(
+                    "relative size-28 rounded-full object-cover object-top shadow-md ring-4 transition-all duration-300",
+                    doctorSpeaking ? "ring-blue-500" : "ring-blue-500/20",
+                  )}
+                />
+              </div>
+              <div>
+                <h1 className="text-xl font-bold tracking-tight text-slate-700 dark:text-slate-200">
+                  {doctor.name}
+                </h1>
+                <p className="text-sm text-neutral-600 dark:text-neutral-400">
+                  {doctor.specialist}
+                </p>
+              </div>
+            </div>
+
+            {/* Transcript */}
+            <div
+              className="h-64 space-y-3 overflow-y-auto rounded-xl border border-neutral-200 bg-neutral-50/70 p-4 dark:border-neutral-800 dark:bg-neutral-950/40"
+              aria-live="polite"
+              aria-label="Conversation transcript"
+            >
+              {messages.length === 0 && !liveTranscript && (
+                <p className="flex h-full items-center justify-center text-center text-sm text-neutral-500">
+                  {callStarted
+                    ? "Listening... go ahead and speak."
+                    : "Press Start Call and describe your dental concern out loud."}
+                </p>
+              )}
+
+              {messages.map((msg, index) => {
+                const isUser = msg.role === "user";
+                return (
+                  <div
+                    key={index}
+                    className={cn(
+                      "flex flex-col",
+                      isUser ? "items-end" : "items-start",
+                    )}
+                  >
+                    <span className="mb-0.5 text-[11px] text-neutral-500">
+                      {speaker(msg.role)}
+                    </span>
+                    <p
+                      className={cn(
+                        "max-w-[85%] rounded-2xl px-3.5 py-2 text-sm leading-relaxed",
+                        isUser
+                          ? "rounded-br-sm bg-blue-500 text-white"
+                          : "rounded-bl-sm border border-neutral-200 bg-white text-slate-700 dark:border-neutral-800 dark:bg-neutral-900 dark:text-slate-200",
+                      )}
+                    >
+                      {msg.text}
+                    </p>
+                  </div>
+                );
+              })}
+
+              {liveTranscript && (
+                <div
+                  className={cn(
+                    "flex flex-col opacity-70",
+                    currentRole === "user" ? "items-end" : "items-start",
+                  )}
+                >
+                  <span className="mb-0.5 text-[11px] text-neutral-500">
+                    {speaker(currentRole ?? "assistant")}
+                  </span>
+                  <p
+                    className={cn(
+                      "max-w-[85%] rounded-2xl px-3.5 py-2 text-sm italic leading-relaxed",
+                      currentRole === "user"
+                        ? "rounded-br-sm bg-blue-500/80 text-white"
+                        : "rounded-bl-sm border border-neutral-200 bg-white text-slate-700 dark:border-neutral-800 dark:bg-neutral-900 dark:text-slate-200",
+                    )}
+                  >
+                    {liveTranscript}
+                  </p>
+                </div>
+              )}
+              <div ref={transcriptEndRef} />
+            </div>
+
+            {/* Controls */}
+            <div className="flex items-center justify-center gap-3">
+              {callStarted && (
+                <Button
+                  variant="outline"
+                  size="lg"
+                  onClick={toggleMute}
+                  disabled={ending}
+                  aria-pressed={muted}
+                  aria-label={muted ? "Unmute microphone" : "Mute microphone"}
+                  className="gap-2"
+                >
+                  {muted ? (
+                    <MicOff className="size-4" aria-hidden />
+                  ) : (
+                    <Mic className="size-4" aria-hidden />
+                  )}
+                  {muted ? "Unmute" : "Mute"}
+                </Button>
+              )}
+
+              {!callStarted ? (
+                <Button
+                  size="lg"
+                  className="min-w-40 gap-2 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg focus-visible:ring-2 focus-visible:ring-offset-2"
+                  onClick={startCall}
+                  disabled={connecting || ending}
+                >
+                  {connecting ? (
+                    <>
+                      <Loader2 className="size-4 animate-spin" aria-hidden />
+                      Connecting...
+                    </>
+                  ) : (
+                    <>
+                      <Phone className="size-4" aria-hidden />
+                      Start Call
+                    </>
+                  )}
+                </Button>
+              ) : (
+                <Button
+                  variant="destructive"
+                  size="lg"
+                  className="min-w-40 gap-2 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg"
+                  onClick={endCall}
+                  disabled={ending}
+                >
+                  {ending ? (
+                    <>
+                      <Loader2 className="size-4 animate-spin" aria-hidden />
+                      Generating report...
+                    </>
+                  ) : (
+                    <>
+                      <PhoneOff className="size-4" aria-hidden />
+                      End Call
+                    </>
+                  )}
+                </Button>
+              )}
+            </div>
+          </>
+        ) : (
+          <div className="py-16 text-center text-sm text-neutral-500">
+            No session data found.
+          </div>
+        )}
+
+        {/* Footer */}
+        <div className="space-y-2">
+          <p className="flex items-start justify-center gap-2 text-center text-xs leading-relaxed text-neutral-500">
+            <Info className="mt-0.5 size-3.5 shrink-0" aria-hidden />
+            <span>
+              General guidance only, not a medical diagnosis. In an emergency,
+              call your local emergency number.
+            </span>
+          </p>
+          <p className="text-center text-[11px] text-neutral-400">
+            Session ID: {sessionId}
+          </p>
+        </div>
       </div>
-
-      {isLoading ? (
-        <div className="text-center text-gray-500 text-sm">
-          <Loader className="mx-auto animate-spin" />
-          Loading session details...
-        </div>
-      ) : sessionDetail ? (
-        <div className="flex flex-col items-center text-center space-y-4">
-          <Image
-            src={sessionDetail.selectedDoctor.image}
-            alt={sessionDetail.selectedDoctor.specialist}
-            width={120}
-            height={120}
-            className="rounded-full shadow-md border-4 border-blue-100"
-          />
-          <div>
-            <h2 className="text-blue-700 font-medium text-lg">
-              {sessionDetail.selectedDoctor.specialist}
-            </h2>
-            <p className="text-gray-700">{sessionDetail.selectedDoctor.name}</p>
-          </div>
-
-          <div className="w-full bg-blue-50 p-4 rounded-lg space-y-2 shadow-inner border border-blue-100 max-h-40 overflow-y-auto">
-            {messages.slice(-4).map((msg, index) => (
-              <p key={index} className="text-gray-600 text-sm">
-                <strong className="capitalize">{msg.role}:</strong> {msg.text}
-              </p>
-            ))}
-            {liveTranscript && (
-              <p className="text-blue-700 font-semibold">
-                <strong className="capitalize">{currentRole}:</strong> {liveTranscript}
-              </p>
-            )}
-          </div>
-
-          {!callStarted ? (
-            <Button
-              className="bg-blue-600 hover:bg-blue-700 text-white rounded-lg shadow-md flex items-center gap-2 px-6 py-2 transition"
-              onClick={startCall}
-              disabled={isLoading}
-            >
-              {isLoading ? <Loader className="animate-spin" /> : <Phone className="w-4 h-4" />}
-              Start Call
-            </Button>
-          ) : (
-            <Button
-              variant="destructive"
-              className="flex items-center gap-2 px-6 py-2 rounded-lg shadow-md transition"
-              onClick={endCall}
-              disabled={isLoading}
-            >
-              {isLoading ? <Loader className="animate-spin" /> : <PhoneOff className="w-4 h-4" />}
-              Disconnect
-            </Button>
-          )}
-        </div>
-      ) : (
-        <div className="text-center text-gray-500 text-sm">No session data found.</div>
-      )}
-
-      <div className="text-xs text-gray-400 text-center">Session ID: {sessionId}</div>
     </div>
   );
 };
