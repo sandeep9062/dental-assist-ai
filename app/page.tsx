@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { MedAssistBentoGrid } from "@/extraCompontent/BentoGridThirdDemo";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import heroImage from "@/public/hero.png";
 
 const HEADLINE = "Your AI Dental Assistant, Ready Anytime";
 
@@ -167,9 +168,9 @@ export default function Home() {
               className="absolute inset-x-8 -bottom-6 -top-2 -z-10 rounded-3xl bg-blue-500/10 blur-2xl"
             />
             <div className="overflow-hidden rounded-2xl border border-neutral-200 bg-white/60 p-2 shadow-xl shadow-neutral-900/5 backdrop-blur-sm md:p-3 dark:border-neutral-800 dark:bg-neutral-900/60 dark:shadow-black/30">
-              {/* Replace the file in /public with a dental preview image */}
+              {/* Product preview image (imported from /public for Next.js image optimization) */}
               <Image
-                src="/Hero.png"
+                src={heroImage}
                 alt="Preview of the AI dental assistant"
                 width={1600}
                 height={900}
