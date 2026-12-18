@@ -33,12 +33,20 @@ const Navbar = () => {
           // Placeholder while auth state loads, avoids a login-button flash
           <div className="size-9 animate-pulse rounded-full bg-neutral-200 dark:bg-neutral-800" />
         ) : userDetail ? (
-          <ProfileMenu
-            name={userDetail.name}
-            email={userDetail.email}
-            imageUrl={userDetail.imageUrl}
-            onSignOut={signOut}
-          />
+          <>
+            <Button
+              asChild
+              className="rounded-full px-5 text-sm font-medium transition-all duration-300 hover:-translate-y-0.5 mr-3"
+            >
+              <Link href="/dashboard">Dashboard</Link>
+            </Button>
+            <ProfileMenu
+              name={userDetail.name}
+              email={userDetail.email}
+              imageUrl={userDetail.imageUrl}
+              onSignOut={signOut}
+            />
+          </>
         ) : (
           <Button
             asChild

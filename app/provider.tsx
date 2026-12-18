@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import axios from "axios";
+import { toast } from "sonner";
 
 import { UserDetailContext } from "@/context/UserDetailContext";
 
@@ -50,9 +51,11 @@ const Provider = ({ children }: { children: React.ReactNode }) => {
       const res = await axios.get("/api/auth/signout", { withCredentials: true });
       if (res.data.success) {
         setUserDetail(null);
+        toast.success("Signed out successfully");
       }
     } catch (error) {
       console.error("Failed to sign out:", error);
+      toast.error("Failed to sign out. Please try again.");
     }
   }, []);
 

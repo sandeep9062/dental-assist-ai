@@ -143,7 +143,32 @@ const MedicalVoiceAgent = () => {
     vapi.on("speech-end", () => setCurrentRole("user"));
     vapi.on("error", (err: unknown) => {
       console.error("Vapi runtime error:", err);
-      toast.error("Call error occurred.");
+
+      // Extract a user-friendly message from the Vapi error payload
+      let errorMessage = "Call error occurred.";
+      try {
+        const e = err as { error?: { message?: string; statusCode?: number; error?: string } };
+        const msg = e.error?.message || e.error?.error;
+        if (msg) {
+          errorMessage = String(msg);
+        }
+      } catch {
+        // keep default message
+      }
+
+      // Wallet balance specific guidance
+      if (
+        errorMessage.toLowerCase().includes("wallet balance") ||
+        errorMessage.toLowerCase().includes("purchase more credits") ||
+        errorMessage.toLowerCase().includes("upgrade your plan")
+      ) {
+        toast.error("Vapi wallet balance is 0. Please purchase more credits or upgrade your plan to start calls.");
+      } else if (errorMessage.toLowerCase().includes("bad request") || errorMessage.toLowerCase().includes("400")) {
+        toast.error("Vapi request failed. Please check your configuration and try again.");
+      } else {
+        toast.error(errorMessage);
+      }
+
       cleanupVapi();
     });
 
@@ -159,9 +184,10 @@ const MedicalVoiceAgent = () => {
           messages: [{ role: "system", content: selectedDoctor.agentPrompt }],
         },
       });
-    } catch (error) {
+    } catch (error: any) {
       console.error("Vapi start error:", error);
-      toast.error("Failed to start the voice agent.");
+      const msg = error?.message || error?.error?.message || "Failed to start the voice agent.";
+      toast.error(String(msg));
       cleanupVapi();
     }
   };

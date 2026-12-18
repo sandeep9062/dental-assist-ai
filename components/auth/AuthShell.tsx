@@ -1,5 +1,5 @@
 "use client";
-
+import Image from "next/image";
 import Link from "next/link";
 import { motion } from "motion/react";
 import {
@@ -12,17 +12,17 @@ import {
 
 const FEATURES = [
   {
-    icon: Mic,
+    icon: "/audio.png",
     title: "Talk, don't type",
     text: "Describe your dental problem by voice and get guided to the right care.",
   },
   {
-    icon: CalendarCheck,
+    icon: "/brain.png",
     title: "Book in minutes",
     text: "Pick a time that works for you without phone calls or waiting.",
   },
   {
-    icon: Clock,
+    icon: "/calendar.png",
     title: "Available 24/7",
     text: "Your assistant is ready any time of day, including weekends.",
   },
@@ -50,7 +50,7 @@ export function AuthShell({
   return (
     <main className="grid min-h-screen lg:grid-cols-2">
       {/* Brand panel */}
-      <aside className="relative hidden overflow-hidden bg-[#F07832] p-12 text-white lg:flex lg:flex-col lg:justify-between">
+      <aside className="relative hidden overflow-hidden bg-black p-12 text-white lg:flex lg:flex-col lg:justify-between">
         {/* Decorative shapes */}
         <div className="pointer-events-none absolute -top-24 -right-24 size-96 rounded-full bg-white/10 blur-2xl" />
         <div className="pointer-events-none absolute -bottom-32 -left-20 size-96 rounded-full bg-emerald-300/20 blur-3xl" />
@@ -63,27 +63,40 @@ export function AuthShell({
           }}
         />
 
+        {/* Logo */}
         <Link
           href="/"
-          className="relative flex w-fit items-center gap-2.5 text-2xl font-bold tracking-tight"
+          className="flex items-center gap-2.5 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F07832] focus-visible:ring-offset-2"
         >
-          <span className="size-9 rounded-full bg-white/90 shadow-md ring-4 ring-white/20" />
-          PearlDesk
+          <div className="size-8 rounded-full bg-gradient-to-br from-white via-[#F07832]/60 to-[#F07832] shadow-sm ring-1 ring-[#F07832]/30" />
+          <span className="text-lg font-bold tracking-tight text-white md:text-xl dark:text-slate-200">
+            Pearl<span className="text-[#F07832]">Desk</span>
+          </span>
         </Link>
 
-        <div className="relative max-w-md">
+        <div className="relative my-auto max-w-md py-12">
           <h2 className="text-4xl leading-tight font-bold tracking-tight">
             Your AI dental assistant, ready anytime.
           </h2>
-          <ul className="mt-10 space-y-6">
+
+          <ul className="mt-12 space-y-8">
             {FEATURES.map(({ icon: Icon, title: t, text }) => (
-              <li key={t} className="flex gap-4">
-                <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-white/15 ring-1 ring-white/25 backdrop-blur">
-                  <Icon className="size-5" aria-hidden="true" />
+              <li key={t} className="flex items-center gap-4">
+                <span className="flex items-center justify-center">
+                  <Image
+                    src={Icon}
+                    alt=""
+                    width={58}
+                    height={58}
+                    className="size-24"
+                  />
                 </span>
-                <div>
+
+                <div className="flex-1">
                   <p className="font-semibold">{t}</p>
-                  <p className="text-sm text-white/80">{text}</p>
+                  <p className="text-sm leading-relaxed text-white/80">
+                    {text}
+                  </p>
                 </div>
               </li>
             ))}
@@ -113,7 +126,7 @@ export function AuthShell({
           transition={{ duration: 0.35, ease: "easeOut" }}
           className="w-full max-w-sm"
         >
-          {/* Logo, mobile only (the brand panel shows it on desktop) */}
+          {/* Logo, mobile only */}
           <Link
             href="/"
             className="mb-8 flex items-center gap-2.5 text-xl font-bold tracking-tight lg:hidden"

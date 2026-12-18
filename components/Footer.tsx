@@ -1,7 +1,6 @@
 "use client";
 
 import { useContext, useState } from "react";
-import { toast } from "sonner";
 import Link from "next/link";
 import { UserDetailContext } from "@/context/UserDetailContext";
 
@@ -26,10 +25,8 @@ const Footer = () => {
     setSigningOut(true);
     try {
       await signOut();
-      toast.success("Signed out successfully");
     } catch (error) {
       console.error("Sign out failed:", error);
-      toast.error("Failed to sign out. Please try again.");
     } finally {
       setSigningOut(false);
     }
@@ -37,6 +34,7 @@ const Footer = () => {
 
   const productLinks: FooterLink[] = [
     { label: "Home", href: "/" },
+    { label: "Pricing", href: "/pricing" },
     {
       label: "Talk to the Assistant",
       // Signed-in users go straight to the dashboard instead of the sign-in page
