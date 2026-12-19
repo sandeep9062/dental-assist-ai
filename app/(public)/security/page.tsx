@@ -179,7 +179,7 @@ const SecurityPage = () => {
             vulnerability. We will reply as soon as we can.
           </p>
           <Button asChild size="lg" className="relative mt-6">
-            <Link href="mailto:security@example.com">Contact us</Link>
+            <Link href="mailto:sandeepsaini157219@gmail.com">Contact us</Link>
           </Button>
         </section>
       </div>

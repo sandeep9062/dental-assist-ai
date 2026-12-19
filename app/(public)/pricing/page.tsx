@@ -31,7 +31,7 @@ const PLANS = [
   },
   {
     name: "Plus",
-    price: "₹299",
+    price: "₹599",
     period: "per month",
     description: "For people who want regular, unlimited access.",
     cta: "Choose Plus",
@@ -51,7 +51,7 @@ const PLANS = [
     period: "per clinic",
     description: "Bring the assistant to your practice and patients.",
     cta: "Contact us",
-    href: "mailto:hello@example.com",
+    href: "mailto:sandeepsaini157219@gmail.com",
     featured: false,
     features: [
       "Clinic dashboard with patient summaries",

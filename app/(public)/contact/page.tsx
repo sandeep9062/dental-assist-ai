@@ -27,10 +27,10 @@ import { Button } from "@/components/ui/button";
 /* Edit your real details here. Everything on the page reads from this. */
 /* ------------------------------------------------------------------ */
 const CONTACT = {
-  email: "support@pearldesk.com",
-  phone: "", // e.g. "+91 98765 43210". Leave empty to show a placeholder.
+  email: "sandeepsaini157219@gmail.com",
+  phone: "9729907448",
   hours: "Mon – Fri, 9 AM – 6 PM",
-  address: "", // e.g. "12 MG Road, Bengaluru". Leave empty to show a placeholder.
+  address: "Sector 12, Panchkula, Haryana, India",
 };
 
 const FAQS = [
