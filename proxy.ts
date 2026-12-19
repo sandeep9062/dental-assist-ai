@@ -10,6 +10,7 @@ const PUBLIC_ROUTES = [
   "/privacy",
   "/terms",
   "/security",
+  "/for-clinics",
 ];
 
 function redirectToLogin(req: NextRequest) {
