@@ -1,7 +1,16 @@
 import { NextRequest, NextResponse } from "next/server";
 import jwt from "jsonwebtoken";
 
-const PUBLIC_ROUTES = ["/", "/sign-in", "/sign-up", "/pricing"];
+const PUBLIC_ROUTES = [
+  "/",
+  "/sign-in",
+  "/sign-up",
+  "/pricing",
+  "/contact",
+  "/privacy",
+  "/terms",
+  "/security",
+];
 
 function redirectToLogin(req: NextRequest) {
   const loginUrl = new URL("/sign-in", req.url);

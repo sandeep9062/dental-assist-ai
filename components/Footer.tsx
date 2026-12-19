@@ -9,6 +9,7 @@ type FooterLink = { label: string; href: string };
 // Create these pages before launch, or remove the links.
 const LEGAL_LINKS: FooterLink[] = [
   { label: "Contact", href: "/contact" },
+  { label: "Security", href: "/security" },
   { label: "Privacy Policy", href: "/privacy" },
   { label: "Terms of Service", href: "/terms" },
 ];

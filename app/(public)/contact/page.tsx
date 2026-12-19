@@ -21,9 +21,11 @@ import {
 
 import { UserDetailContext } from "@/context/UserDetailContext";
 import Navbar from "@/components/Navbar";
+import Footer from "@/components/Footer";
 
 export default function ContactPage() {
-  const { userDetail, loading, refreshUser, signOut } = useContext(UserDetailContext);
+  const { userDetail, loading, refreshUser, signOut } =
+    useContext(UserDetailContext);
 
   return (
     <main className="min-h-screen overflow-hidden bg-[#FFFBF7] text-slate-800">
@@ -239,30 +241,7 @@ export default function ContactPage() {
       </section>
 
       {/* Footer */}
-      <footer className="border-t border-orange-100 bg-white px-6 py-8">
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-5 text-sm text-slate-500 sm:flex-row">
-          <div className="flex items-center gap-2 font-bold text-slate-800">
-            <div className="rounded-lg bg-orange-100 p-2 text-[#F07832]">
-              <HeartPulse size={19} />
-            </div>
-            MedAssist
-          </div>
-
-          <p>© {new Date().getFullYear()} MedAssist. All rights reserved.</p>
-
-          <div className="flex gap-6">
-            <Link href="/terms" className="transition hover:text-[#F07832]">
-              Terms
-            </Link>
-            <Link href="/privacy" className="transition hover:text-[#F07832]">
-              Privacy
-            </Link>
-            <Link href="/help" className="transition hover:text-[#F07832]">
-              Help
-            </Link>
-          </div>
-        </div>
-      </footer>
+      <Footer />
     </main>
   );
 }
