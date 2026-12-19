@@ -191,13 +191,15 @@ export default function SignUpPage() {
             render={({ field: { onChange, value } }) => (
               <PhoneInput
                 international
+                defaultCountry="IN"
                 value={value || ""}
                 onChange={onChange}
-                placeholder="+1 (222) 333-4444"
+                placeholder="+91 98765 43210"
                 className={cn(
-                  "flex items-center gap-2 rounded-lg border border-input bg-background px-3 py-2 shadow-sm transition-colors focus-within:border-ring focus-within:ring-1 focus-within:ring-ring disabled:cursor-not-allowed disabled:opacity-50",
-                  errors.phone && "border-destructive focus-visible:ring-destructive",
-                  "[&_.PhoneInputInput]:min-w-0 [&_.PhoneInputInput]:flex-1 [&_.PhoneInputInput]:bg-transparent [&_.PhoneInputInput]:text-sm [&_.PhoneInputInput]:outline-none"
+                  "h-11 w-full flex items-center gap-2 rounded-lg border border-input bg-background shadow-sm transition-colors focus-within:border-ring focus-within:ring-1 focus-within:ring-ring disabled:cursor-not-allowed disabled:opacity-50",
+                  errors.phone &&
+                    "border-destructive focus-visible:ring-destructive",
+                  "[&_.PhoneInputInput]:min-w-0 [&_.PhoneInputInput]:flex-1 [&_.PhoneInputInput]:bg-transparent [&_.PhoneInputInput]:text-sm [&_.PhoneInputInput]:outline-none [&_.PhoneInputInput]:h-full [&_.PhoneInputCountry]:text-muted-foreground",
                 )}
                 numberInputProps={{
                   id: "phone",
@@ -205,7 +207,7 @@ export default function SignUpPage() {
                   autoComplete: "tel",
                   "aria-invalid": !!errors.phone,
                   "aria-describedby": errors.phone ? "phone-error" : undefined,
-                  className: "h-11 min-w-0 flex-1 bg-transparent text-sm outline-none",
+                  className: "min-w-0 flex-1 bg-transparent text-sm outline-none h-full",
                 }}
               />
             )}
