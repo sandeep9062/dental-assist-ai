@@ -77,7 +77,7 @@ const FAQS = [
     a: "You can still view your history and reports. To start a new consultation, wait until next month or upgrade to Plus.",
   },
   {
-    q: "Is my health information private?",
+    q: "Is my dental information private?",
     a: "Your conversations are tied to your account and are only used to provide the service. See our privacy policy for details on how data is stored and protected.",
   },
 ];
@@ -178,7 +178,7 @@ const PricingPage = () => {
           <Info className="mt-0.5 size-3.5 shrink-0" aria-hidden />
           <span>
             The assistant helps with scheduling and general guidance. It does
-            not give medical diagnoses.
+            not give dental diagnoses.
           </span>
         </p>
 

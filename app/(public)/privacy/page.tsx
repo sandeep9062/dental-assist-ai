@@ -32,7 +32,7 @@ const sections = [
         Welcome to PearlDesk. We respect your privacy and are committed to
         protecting your personal information. This Privacy Policy explains how
         we collect, use, store, and protect information when you use our
-        AI-powered healthcare assistance platform.
+        AI-powered dental assistance platform.
       </>
     ),
   },
@@ -53,14 +53,12 @@ const sections = [
           <li>Account credentials and authentication information.</li>
         </ul>
         <h3 className="mt-4 font-semibold text-slate-800">
-          Health and Consultation Information
+          Dental Concerns and AI Conversation Information
         </h3>
         <ul className="mt-2 list-disc space-y-2 pl-5">
-          <li>
-            Health-related questions and information you voluntarily share.
-          </li>
-          <li>AI consultation conversations and generated summaries.</li>
-          <li>Selected medical specialist and consultation preferences.</li>
+          <li>Dental concerns and information you voluntarily share.</li>
+          <li>AI dental conversation summaries.</li>
+          <li>Selected dental professional preferences.</li>
         </ul>
         <h3 className="mt-4 font-semibold text-slate-800">
           Technical Information
@@ -82,7 +80,7 @@ const sections = [
         We may use collected information for the following purposes:
         <ul className="mt-3 list-disc space-y-2 pl-5">
           <li>Create and manage your account.</li>
-          <li>Provide AI-powered healthcare conversations.</li>
+          <li>Provide AI-powered dental conversations.</li>
           <li>Generate consultation summaries and maintain session history.</li>
           <li>Improve application performance and user experience.</li>
           <li>Provide customer support and respond to inquiries.</li>
@@ -132,10 +130,10 @@ const sections = [
     content: (
       <>
         Our platform uses artificial intelligence to generate conversational
-        responses and healthcare-related information. Information you submit may
-        be processed by AI service providers to deliver these features.
+        responses and dental-related information. Information you submit may be
+        processed by AI service providers to deliver these features.
         AI-generated responses may be inaccurate or incomplete and should not be
-        treated as professional medical advice.
+        treated as professional dental advice.
       </>
     ),
   },
@@ -289,7 +287,7 @@ export default function PrivacyPage() {
       <Navbar />
 
       {/* Hero */}
-      <section className="bg-gradient-to-br from-slate-950 to-slate-900 px-5 py-16 text-slate-800 sm:px-8 dark:text-slate-300">
+      <section className="bg-gradient-to-br from-slate-950 to-slate-900 px-5 py-16 text-white sm:px-8 dark:text-slate-300">
         <div className="mx-auto max-w-4xl">
           <div className="mb-5 inline-flex items-center gap-2 rounded-full bg-blue-500/10 px-4 py-2 text-sm">
             <LockKeyhole size={16} />

@@ -153,7 +153,7 @@ export default function Home() {
             <Info className="mt-0.5 size-3.5 shrink-0" aria-hidden />
             <span>
               The assistant helps with scheduling and general guidance. It does
-              not give medical diagnoses. In an emergency, call your local
+              not give dental diagnoses. In an emergency, call your local
               emergency number.
             </span>
           </p>

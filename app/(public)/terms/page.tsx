@@ -38,10 +38,10 @@ const sections = [
     icon: Stethoscope,
     content: (
       <>
-        PearlDesk is an AI-powered healthcare assistance platform that provides
-        voice-based interactions, general health information, and AI-generated
+        PearlDesk is an AI-powered dental assistance platform that provides
+        voice-based interactions, general dental information, and AI-generated
         consultation summaries. Our platform is designed to support users in
-        understanding health-related topics.
+        understanding dental-related topics.
       </>
     ),
   },
@@ -52,21 +52,21 @@ const sections = [
     content: (
       <>
         <strong>
-          PearlDesk is not a substitute for professional medical advice,
+          PearlDesk is not a substitute for professional dental advice,
           diagnosis, or treatment.
         </strong>{" "}
         Our AI-generated responses may contain inaccuracies or incomplete
         information.
         <ul className="mt-3 list-disc space-y-2 pl-5">
           <li>
-            Always consult a qualified healthcare professional for medical
+            Always consult a qualified dentist for dental
             concerns.
           </li>
           <li>
-            Do not disregard professional medical advice based on AI-generated
+            Do not disregard professional dental advice based on AI-generated
             information.
           </li>
-          <li>Do not use PearlDesk for medical emergencies.</li>
+          <li>Do not use PearlDesk for dental emergencies.</li>
           <li>
             For emergencies, contact your local emergency services immediately.
           </li>
@@ -230,7 +230,7 @@ export default function TermsPage() {
           <p className="mt-5 max-w-2xl text-base leading-relaxed text-slate-600 sm:text-lg dark:text-slate-400">
             Please read these terms carefully before using PearlDesk. They
             explain your rights, responsibilities, and the conditions governing
-            your use of our AI healthcare platform.
+            your use of our AI-powered dental assistance platform.
           </p>
 
           <p className="mt-4 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
@@ -252,9 +252,9 @@ export default function TermsPage() {
                 Important Medical Notice
               </h2>
               <p className="mt-1 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
-                PearlDesk provides AI-powered healthcare information, not
-                professional medical diagnosis or treatment. Always seek advice
-                from a qualified healthcare provider.
+                PearlDesk provides AI-powered dental information, not
+                professional dental diagnosis or treatment. Always seek advice
+                from a qualified dentist.
               </p>
             </div>
           </div>

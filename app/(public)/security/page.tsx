@@ -17,7 +17,7 @@ import Footer from "@/components/Footer";
 export const metadata = {
   title: "Security and privacy",
   description:
-    "How the AI dental assistant handles your voice, health information and account data.",
+    "How the AI dental assistant handles your voice, dental information and account data.",
 };
 
 /*
@@ -71,7 +71,7 @@ const PERMISSIONS = [
   {
     heading: "What we do not do",
     items: [
-      "Sell your personal or health information",
+      "Sell your personal or dental information",
       "Use your conversations for advertising",
       "Let the assistant replace a dentist or give a diagnosis",
     ],
@@ -95,7 +95,7 @@ const SecurityPage = () => {
             <ShieldCheck className="size-6" aria-hidden />
           </span>
           <h1 className="text-balance text-3xl font-bold tracking-tight text-slate-700 md:text-5xl dark:text-slate-300">
-            Your health information, handled with care
+            Your dental information, handled with care
           </h1>
           <p className="mt-4 text-pretty text-base leading-relaxed text-neutral-600 md:text-lg dark:text-neutral-400">
             Talking about your teeth and health is personal. Here is plainly how
@@ -156,7 +156,7 @@ const SecurityPage = () => {
           <Info className="mt-0.5 size-3.5 shrink-0" aria-hidden />
           <span>
             The assistant helps with scheduling and general guidance. It does
-            not give medical diagnoses. In an emergency, call your local
+            not give dental diagnoses. In an emergency, call your local
             emergency number.
           </span>
         </p>

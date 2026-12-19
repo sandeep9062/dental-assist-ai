@@ -26,7 +26,7 @@ import {
 const categories = [
   {
     title: "Getting Started",
-    description: "Learn how to use MedAssist.",
+    description: "Learn how to use PearlDesk.",
     icon: UserRound,
     color: "bg-blue-50 text-blue-600",
   },
@@ -53,15 +53,15 @@ const categories = [
 const faqs = [
   {
     category: "Getting Started",
-    question: "What is MedAssist?",
+    question: "What is PearlDesk?",
     answer:
-      "MedAssist is an AI-powered healthcare assistance platform that lets you interact with AI medical assistants through voice-based conversations and receive general health information and consultation summaries.",
+      "PearlDesk is an AI-powered dental assistance platform that lets you interact with AI dental assistants through voice-based conversations and receive general dental information and consultation summaries.",
   },
   {
     category: "Getting Started",
     question: "How do I start a consultation?",
     answer:
-      "Sign in to your account, open your dashboard, select a medical specialist, and open a consultation session. Allow microphone access when prompted and start speaking to the AI assistant.",
+      "Sign in to your account, open your dashboard, select a dental professional, and open a consultation session. Allow microphone access when prompted and start speaking to the AI assistant.",
   },
   {
     category: "Getting Started",
@@ -83,9 +83,9 @@ const faqs = [
   },
   {
     category: "AI Consultations",
-    question: "Does MedAssist provide professional medical advice?",
+    question: "Does PearlDesk provide professional dental advice?",
     answer:
-      "No. MedAssist provides AI-generated healthcare information for general informational purposes. It does not replace professional medical diagnosis, treatment, or advice from a qualified healthcare provider.",
+      "No. PearlDesk provides AI-generated dental information for general informational purposes. It does not replace professional dental diagnosis, treatment, or advice from a qualified dentist.",
   },
   {
     category: "AI Consultations",
@@ -103,7 +103,7 @@ const faqs = [
     category: "Credits & Billing",
     question: "How can I check my available credits?",
     answer:
-      "Open your MedAssist dashboard and look for the credits or account balance section, if enabled for your account.",
+      "Open your PearlDesk dashboard and look for the credits or account balance section, if enabled for your account.",
   },
   {
     category: "Credits & Billing",
@@ -115,7 +115,7 @@ const faqs = [
     category: "Account & Privacy",
     question: "How can I update my account information?",
     answer:
-      "Sign in to MedAssist and open your account or profile settings, where available, to review and update your personal information.",
+      "Sign in to PearlDesk and open your account or profile settings, where available, to review and update your personal information.",
   },
   {
     category: "Account & Privacy",
@@ -157,7 +157,7 @@ export default function HelpSupportPage() {
               <Stethoscope size={22} />
             </div>
             <span className="text-xl font-bold tracking-tight text-slate-900">
-              MedAssist
+              PearlDesk
             </span>
           </Link>
 
@@ -389,7 +389,7 @@ export default function HelpSupportPage() {
                 </p>
 
                 <a
-                  href="mailto:support@medassist.com?subject=MedAssist%20Support%20Request"
+                  href="mailto:support@medassist.com?subject=PearlDesk%20Support%20Request"
                   className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-blue-600 hover:underline"
                 >
                   support@medassist.com
@@ -418,7 +418,7 @@ export default function HelpSupportPage() {
             </div>
 
             <a
-              href="mailto:support@medassist.com?subject=MedAssist%20Support%20Request"
+              href="mailto:support@medassist.com?subject=PearlDesk%20Support%20Request"
               className="mt-8 inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-7 py-3.5 text-sm font-semibold text-white shadow-lg shadow-blue-600/20 transition hover:bg-blue-700"
             >
               <Send size={17} />
@@ -428,15 +428,15 @@ export default function HelpSupportPage() {
         </div>
       </section>
 
-      {/* Medical Emergency Notice */}
+      {/* Dental Emergency Notice */}
       <section className="mx-auto max-w-7xl px-5 py-8 sm:px-8">
         <div className="flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 p-5">
           <AlertCircle className="mt-0.5 shrink-0 text-red-600" size={22} />
           <div>
-            <h3 className="font-semibold text-red-900">Medical Emergency?</h3>
+            <h3 className="font-semibold text-red-900">Dental Emergency?</h3>
             <p className="mt-1 text-sm leading-6 text-red-800">
-              MedAssist is not an emergency medical service. If you are
-              experiencing a medical emergency, contact your local emergency
+              PearlDesk is not an emergency dental service. If you are
+              experiencing a dental emergency, contact your local emergency
               services or visit the nearest emergency department immediately. Do
               not wait for an AI response.
             </p>
@@ -447,7 +447,7 @@ export default function HelpSupportPage() {
       {/* Footer */}
       <footer className="border-t border-slate-200 bg-white px-5 py-7">
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 text-sm text-slate-500 sm:flex-row">
-          <p>© {new Date().getFullYear()} MedAssist. All rights reserved.</p>
+          <p>© {new Date().getFullYear()} PearlDesk. All rights reserved.</p>
 
           <div className="flex flex-wrap justify-center gap-6">
             <Link href="/terms" className="hover:text-blue-600">
