@@ -34,8 +34,8 @@ const signUpSchema = z.object({
   phone: z
     .string()
     .trim()
-    .optional()
-    .refine((v) => !v || isValidPhoneNumber(v), {
+    .min(1, "Phone number is required")
+    .refine((v) => isValidPhoneNumber(v), {
       message: "Please enter a valid phone number",
     }),
   password: z
@@ -76,7 +76,7 @@ export default function SignUpPage() {
         body: JSON.stringify({
           fullName: data.fullName,
           email: data.email,
-          phone: data.phone || undefined,
+          phone: data.phone,
           password: data.password,
         }),
         credentials: "include",
@@ -179,12 +179,7 @@ export default function SignUpPage() {
 
         {/* Phone */}
         <div className="space-y-2">
-          <Label htmlFor="phone">
-            Phone{" "}
-            <span className="font-normal text-muted-foreground">
-              (optional)
-            </span>
-          </Label>
+          <Label htmlFor="phone">Phone </Label>
           <Controller
             name="phone"
             control={control}
@@ -207,7 +202,8 @@ export default function SignUpPage() {
                   autoComplete: "tel",
                   "aria-invalid": !!errors.phone,
                   "aria-describedby": errors.phone ? "phone-error" : undefined,
-                  className: "min-w-0 flex-1 bg-transparent text-sm outline-none h-full",
+                  className:
+                    "min-w-0 flex-1 bg-transparent text-sm outline-none h-full",
                 }}
               />
             )}

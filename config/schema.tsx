@@ -14,7 +14,7 @@ export const usersTable = pgTable("users", {
   name: varchar({ length: 255 }).notNull(),
   email: varchar({ length: 255 }).notNull().unique(),
   password: varchar({ length: 255 }).notNull(),
-  phone: varchar({ length: 20 }),
+  phone: varchar({ length: 20 }).notNull(),
   credits: integer(),
 });
 

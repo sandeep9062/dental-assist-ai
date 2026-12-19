@@ -68,7 +68,7 @@ export const usersTable = pgTable(
     // Store a bcrypt/argon2 HASH only, never the plain password.
     // Skip this column entirely if you use an auth provider.
     password: varchar({ length: 255 }).notNull(),
-    phone: varchar({ length: 20 }),
+    phone: varchar({ length: 20 }).notNull(),
     // Optional profile photo: store the file's URL (or storage key), not the image itself
     image: varchar({ length: 500 }),
     credits: integer().notNull().default(3),

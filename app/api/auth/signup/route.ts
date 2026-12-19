@@ -13,9 +13,11 @@ export async function POST(req: NextRequest) {
     if (
       typeof fullName !== "string" ||
       typeof email !== "string" ||
+      typeof phone !== "string" ||
       typeof password !== "string" ||
       !fullName.trim() ||
       !email.trim() ||
+      !phone.trim() ||
       password.length < 6
     ) {
       return NextResponse.json(
@@ -26,8 +28,7 @@ export async function POST(req: NextRequest) {
 
     const normalizedEmail = email.trim().toLowerCase();
     const normalizedName = fullName.trim();
-    const normalizedPhone =
-      typeof phone === "string" && phone.trim() ? phone.trim() : undefined;
+    const normalizedPhone = phone.trim();
 
     // Check JWT secret
     const secret = process.env.JWT_SECRET;
@@ -37,11 +38,10 @@ export async function POST(req: NextRequest) {
     }
 
     // Check duplicate email or phone
-    const conditions = [eq(usersTable.email, normalizedEmail)];
-
-    if (normalizedPhone) {
-      conditions.push(eq(usersTable.phone, normalizedPhone));
-    }
+    const conditions = [
+      eq(usersTable.email, normalizedEmail),
+      eq(usersTable.phone, normalizedPhone),
+    ];
 
     const existingUsers = await db
       .select({ id: usersTable.id })

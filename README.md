@@ -1,4 +1,4 @@
-# DentAssist-AI - Fixed Authentication Issue
+# PearlDesk-AI - Fixed Authentication Issue
 
 ## Issue: User logged in still showing "unauthorised"
 
