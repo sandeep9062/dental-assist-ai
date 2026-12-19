@@ -2,13 +2,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { motion } from "motion/react";
-import {
-  ArrowLeft,
-  CalendarCheck,
-  Clock,
-  Mic,
-  ShieldCheck,
-} from "lucide-react";
+import { ArrowLeft, ShieldCheck } from "lucide-react";
 
 const FEATURES = [
   {
@@ -126,13 +120,15 @@ export function AuthShell({
           transition={{ duration: 0.35, ease: "easeOut" }}
           className="w-full max-w-sm"
         >
-          {/* Logo, mobile only */}
+          {/* Logo */}
           <Link
             href="/"
-            className="mb-8 flex items-center gap-2.5 text-xl font-bold tracking-tight lg:hidden"
+            className="flex items-center gap-2.5 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F07832] focus-visible:ring-offset-2"
           >
-            <span className="size-8 rounded-full bg-[#F07832]" />
-            PearlDesk
+            <div className="size-8 rounded-full bg-gradient-to-br from-white via-[#F07832]/60 to-[#F07832] shadow-sm ring-1 ring-[#F07832]/30" />
+            <span className="text-lg font-bold tracking-tight text-white md:text-xl dark:text-slate-200">
+              Pearl<span className="text-[#F07832]">Desk</span>
+            </span>
           </Link>
 
           <div className="mb-8 space-y-2">
