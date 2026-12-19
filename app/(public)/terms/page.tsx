@@ -58,10 +58,7 @@ const sections = [
         Our AI-generated responses may contain inaccuracies or incomplete
         information.
         <ul className="mt-3 list-disc space-y-2 pl-5">
-          <li>
-            Always consult a qualified dentist for dental
-            concerns.
-          </li>
+          <li>Always consult a qualified dentist for dental concerns.</li>
           <li>
             Do not disregard professional dental advice based on AI-generated
             information.
@@ -216,31 +213,31 @@ export default function TermsPage() {
       <Navbar />
 
       {/* Hero */}
-      <section className="bg-gradient-to-br from-slate-950 to-slate-900 px-5 py-16 text-slate-800 sm:px-8 dark:text-slate-300">
-        <div className="mx-auto max-w-4xl">
-          <div className="mb-5 inline-flex items-center gap-2 rounded-full bg-blue-500/10 px-4 py-2 text-sm">
+      <section className=" bg-gradient-to-br from-[#F07832] to-[#F07832] px-5 py-16 text-black sm:px-8 dark:text-slate-300">
+        <div className="mx-auto max-w-7xl">
+          <div className="mb-5 inline-flex items-center gap-2 rounded-full bg-blue-500/10 px-4 py-2 text-sm text-black">
             <FileText size={16} />
             Legal Information
           </div>
 
-          <h1 className="text-4xl font-bold tracking-tight text-slate-700 sm:text-5xl dark:text-slate-200">
+          <h1 className="text-7xl font-bold tracking-tight  sm:text-5xl dark:text-slate-200">
             Terms & Conditions
           </h1>
 
-          <p className="mt-5 max-w-2xl text-base leading-relaxed text-slate-600 sm:text-lg dark:text-slate-400">
+          <p className="mt-5 max-w-7xl text-base leading-relaxed  sm:text-lg dark:text-slate-400">
             Please read these terms carefully before using PearlDesk. They
             explain your rights, responsibilities, and the conditions governing
             your use of our AI-powered dental assistance platform.
           </p>
 
-          <p className="mt-4 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+          <p className="mt-4 text-sm leading-relaxed">
             Effective Date: December 18, 2026
           </p>
         </div>
       </section>
 
       {/* Important Notice */}
-      <section className="mx-auto -mt-6 max-w-4xl px-5 sm:px-8">
+      <section className="mx-auto -mt-6 max-w-7xl px-5 sm:px-8">
         <div className="rounded-2xl border border-neutral-200 bg-white/60 p-5 shadow-sm backdrop-blur-sm">
           <div className="flex items-start gap-3">
             <AlertTriangle
@@ -262,7 +259,7 @@ export default function TermsPage() {
       </section>
 
       {/* Content */}
-      <section className="mx-auto max-w-4xl px-5 py-12 sm:px-8">
+      <section className="mx-auto max-w-7xl px-5 py-12 sm:px-8">
         <div className="mb-10 rounded-2xl border border-neutral-200 bg-white/60 p-5 shadow-sm backdrop-blur-sm">
           <h2 className="mb-4 font-semibold text-slate-700 dark:text-slate-200">
             Table of Contents

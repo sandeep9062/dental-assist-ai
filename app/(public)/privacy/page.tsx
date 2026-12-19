@@ -283,34 +283,34 @@ export default function PrivacyPage() {
     useContext(UserDetailContext);
 
   return (
-    <main className="min-h-screen bg-slate-50 text-slate-800">
+    <main className="min-h-screen bg-slate-50 text-black">
       <Navbar />
 
       {/* Hero */}
-      <section className="bg-gradient-to-br from-slate-950 to-slate-900 px-5 py-16 text-white sm:px-8 dark:text-slate-300">
-        <div className="mx-auto max-w-4xl">
+      <section className="bg-gradient-to-br from-[#F07832] to-[#F07832] px-5 py-16 text-black sm:px-8 ">
+        <div className="mx-auto max-w-7xl">
           <div className="mb-5 inline-flex items-center gap-2 rounded-full bg-blue-500/10 px-4 py-2 text-sm">
             <LockKeyhole size={16} />
             Your Privacy Matters
           </div>
 
-          <h1 className="text-4xl font-bold tracking-tight text-slate-700 sm:text-5xl dark:text-slate-200">
+          <h1 className="text-4xl font-bold tracking-tight sm:text-5xl dark:text-slate-200">
             Privacy Policy
           </h1>
 
-          <p className="mt-5 max-w-2xl text-base leading-relaxed text-slate-600 sm:text-lg dark:text-slate-400">
+          <p className="mt-5 max-w-7xl text-base leading-relaxed sm:text-lg">
             Learn how PearlDesk collects, uses, stores, and protects your
             personal and consultation information.
           </p>
 
-          <p className="mt-4 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+          <p className="mt-4 text-black  text-sm leading-relaxed">
             Effective Date: December 18, 2026
           </p>
         </div>
       </section>
 
       {/* Privacy Notice */}
-      <section className="mx-auto -mt-6 max-w-4xl px-5 sm:px-8">
+      <section className="mx-auto -mt-6 max-w-7xl px-5 sm:px-8">
         <div className="rounded-2xl border border-neutral-200 bg-white/60 p-5 shadow-sm backdrop-blur-sm">
           <div className="flex items-start gap-3">
             <ShieldCheck className="mt-0.5 shrink-0 text-blue-500" size={22} />
@@ -329,7 +329,7 @@ export default function PrivacyPage() {
       </section>
 
       {/* Policy Content */}
-      <section className="mx-auto max-w-4xl px-5 py-12 sm:px-8">
+      <section className="mx-auto max-w-7xl px-5 py-12 sm:px-8">
         <div className="mb-10 rounded-xl border border-slate-200 bg-white p-6">
           <h2 className="mb-4 font-semibold text-slate-900">
             Table of Contents
