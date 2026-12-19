@@ -64,7 +64,13 @@ export default function SignUpPage() {
     formState: { errors, isSubmitting },
   } = useForm<SignUpValues>({
     resolver: zodResolver(signUpSchema),
-    defaultValues: { fullName: "", email: "", phone: "", password: "", role: "user" },
+    defaultValues: {
+      fullName: "",
+      email: "",
+      phone: "",
+      password: "",
+      role: "user",
+    },
   });
 
   const role = watch("role", "user");
@@ -222,19 +228,18 @@ export default function SignUpPage() {
 
         {/* Role */}
         <div className="space-y-2">
-          <Label htmlFor="role">Account role</Label>
-          <p className="text-sm text-muted-foreground">Who are you signing up as?</p>
+          <Label htmlFor="role">Role</Label>
+
           <div
             role="radiogroup"
             aria-labelledby="role"
             className="grid grid-cols-2 gap-2"
           >
             {[
-              { value: "user", label: "User", hint: "Patient account" },
+              { value: "user", label: "User" },
               {
                 value: "clinic_staff",
                 label: "Clinic Staff",
-                hint: "Works at a clinic",
               },
             ].map((option) => (
               <label
@@ -243,7 +248,7 @@ export default function SignUpPage() {
                 className={cn(
                   "flex flex-col items-center justify-center gap-2 rounded-lg border px-3 py-3 text-sm transition-all cursor-pointer",
                   role === option.value
-                    ? "border-primary bg-primary/50 text-primary shadow-sm"
+                    ? "border-[#F07832] bg-[#F07832] text-white shadow-sm"
                     : "border-input bg-background text-muted-foreground hover:border-input/50",
                 )}
               >
@@ -257,7 +262,6 @@ export default function SignUpPage() {
                 />
                 <div className="text-center leading-tight">
                   <span className="font-medium">{option.label}</span>
-                  <span className="text-xs opacity-70">{option.hint}</span>
                 </div>
               </label>
             ))}
