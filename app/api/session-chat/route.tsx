@@ -34,7 +34,7 @@ export async function POST(req: NextRequest) {
       .insert(SessionChatTable)
       .values({
         sessionId,
-        createdBy: authUser.email,
+        userId: authUser.id,
         notes,
         selectedDoctor,
         conversation: conversation || null,
@@ -82,7 +82,7 @@ export async function GET(req: NextRequest) {
       const result = await db
         .select()
         .from(SessionChatTable)
-        .where(eq(SessionChatTable.createdBy, authUser.email))
+        .where(eq(SessionChatTable.userId, authUser.id))
         .orderBy(desc(SessionChatTable.id));
 
       return NextResponse.json(result);
@@ -95,7 +95,7 @@ export async function GET(req: NextRequest) {
       .where(
         and(
           eq(SessionChatTable.sessionId, sessionId),
-          eq(SessionChatTable.createdBy, authUser.email),
+          eq(SessionChatTable.userId, authUser.id),
         ),
       )
       .limit(1);
