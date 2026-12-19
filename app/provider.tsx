@@ -10,7 +10,7 @@ export type UserDetails = {
   id: string;
   name: string;
   email: string;
-  role: "admin" | "doctor" | "receptionist" | "patient";
+  role: "admin" | "clinic_staff" | "user";
   credits: number;
 };
 

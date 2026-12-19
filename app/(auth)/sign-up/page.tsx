@@ -42,6 +42,7 @@ const signUpSchema = z.object({
     .string()
     .min(1, "Password is required")
     .min(6, "Password must be at least 6 characters"),
+  role: z.enum(["user", "clinic_staff"]),
 });
 
 type SignUpValues = z.infer<typeof signUpSchema>;
@@ -59,11 +60,14 @@ export default function SignUpPage() {
     control,
     register,
     handleSubmit,
+    watch,
     formState: { errors, isSubmitting },
   } = useForm<SignUpValues>({
     resolver: zodResolver(signUpSchema),
-    defaultValues: { fullName: "", email: "", phone: "", password: "" },
+    defaultValues: { fullName: "", email: "", phone: "", password: "", role: "user" },
   });
+
+  const role = watch("role", "user");
 
   const onSubmit = async (data: SignUpValues) => {
     setServerError(null);
@@ -78,6 +82,7 @@ export default function SignUpPage() {
           email: data.email,
           phone: data.phone,
           password: data.password,
+          role: data.role,
         }),
         credentials: "include",
       });
@@ -211,6 +216,55 @@ export default function SignUpPage() {
           {errors.phone && (
             <p id="phone-error" className="text-sm text-destructive">
               {errors.phone.message}
+            </p>
+          )}
+        </div>
+
+        {/* Role */}
+        <div className="space-y-2">
+          <Label htmlFor="role">Account role</Label>
+          <p className="text-sm text-muted-foreground">Who are you signing up as?</p>
+          <div
+            role="radiogroup"
+            aria-labelledby="role"
+            className="grid grid-cols-2 gap-2"
+          >
+            {[
+              { value: "user", label: "User", hint: "Patient account" },
+              {
+                value: "clinic_staff",
+                label: "Clinic Staff",
+                hint: "Works at a clinic",
+              },
+            ].map((option) => (
+              <label
+                key={option.value}
+                htmlFor={`role-${option.value}`}
+                className={cn(
+                  "flex flex-col items-center justify-center gap-2 rounded-lg border px-3 py-3 text-sm transition-all cursor-pointer",
+                  role === option.value
+                    ? "border-primary bg-primary/50 text-primary shadow-sm"
+                    : "border-input bg-background text-muted-foreground hover:border-input/50",
+                )}
+              >
+                <input
+                  id={`role-${option.value}`}
+                  type="radio"
+                  value={option.value}
+                  {...register("role")}
+                  className="sr-only"
+                  aria-label={option.label}
+                />
+                <div className="text-center leading-tight">
+                  <span className="font-medium">{option.label}</span>
+                  <span className="text-xs opacity-70">{option.hint}</span>
+                </div>
+              </label>
+            ))}
+          </div>
+          {errors.role && (
+            <p id="role-error" className="text-sm text-destructive">
+              {errors.role.message}
             </p>
           )}
         </div>

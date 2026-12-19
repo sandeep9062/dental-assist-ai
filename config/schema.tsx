@@ -15,7 +15,7 @@ import {
 /* Enums                                                               */
 /* ------------------------------------------------------------------ */
 
-export const roleEnum = pgEnum("role", ["patient", "clinic_staff", "admin"]);
+export const roleEnum = pgEnum("role", ["user", "clinic_staff", "admin"]);
 export const userStatusEnum = pgEnum("user_status", ["active", "suspended"]);
 export const urgencyEnum = pgEnum("urgency", ["routine", "soon", "emergency"]);
 export const sessionStatusEnum = pgEnum("session_status", [
@@ -73,7 +73,7 @@ export const usersTable = pgTable(
     image: varchar({ length: 500 }),
     credits: integer().notNull().default(3),
     plan: planEnum().notNull().default("free"),
-    role: roleEnum().notNull().default("patient"),
+    role: roleEnum().notNull().default("user"),
     status: userStatusEnum().notNull().default("active"),
     // Set for clinic_staff users
     clinicId: integer().references(() => clinicsTable.id, {

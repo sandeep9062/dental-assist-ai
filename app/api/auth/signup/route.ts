@@ -7,7 +7,10 @@ import { eq, or } from "drizzle-orm";
 
 export async function POST(req: NextRequest) {
   try {
-    const { fullName, email, phone, password } = await req.json();
+    const { fullName, email, phone, password, role } = await req.json();
+
+    const validRoles: readonly string[] = ["user", "clinic_staff"];
+    const userRole = validRoles.includes(role) ? role : "user";
 
     // Validate input
     if (
@@ -68,6 +71,7 @@ export async function POST(req: NextRequest) {
         email: normalizedEmail,
         phone: normalizedPhone,
         password: hashedPassword,
+        role: userRole,
         credits: 0,
       })
       .returning();
@@ -78,6 +82,7 @@ export async function POST(req: NextRequest) {
         id: user.id,
         email: user.email,
         name: user.name,
+        role: user.role,
       },
       secret,
       { expiresIn: "7d" },
@@ -90,6 +95,7 @@ export async function POST(req: NextRequest) {
         id: user.id,
         email: user.email,
         name: user.name,
+        role: user.role,
       },
     });
 

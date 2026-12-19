@@ -6,6 +6,7 @@ export interface AuthUser {
   email: string;
   name: string;
   phone?: string;
+  role?: string;
 }
 
 export function getAuthUser(req: NextRequest): AuthUser | null {
@@ -32,6 +33,7 @@ export function getAuthUser(req: NextRequest): AuthUser | null {
       email: payload.email,
       name: typeof payload.name === "string" ? payload.name : "",
       phone: typeof payload.phone === "string" ? payload.phone : undefined,
+      role: typeof payload.role === "string" ? payload.role : undefined,
     };
   } catch {
     return null;
