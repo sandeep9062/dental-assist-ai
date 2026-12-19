@@ -3,9 +3,11 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
+import PhoneInput, { isValidPhoneNumber } from "react-phone-number-input";
+import "react-phone-number-input/style.css";
 import {
   AlertCircle,
   Eye,
@@ -13,7 +15,6 @@ import {
   Loader2,
   Lock,
   Mail,
-  Phone,
   User,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -34,7 +35,7 @@ const signUpSchema = z.object({
     .string()
     .trim()
     .optional()
-    .refine((v) => !v || /^\+?[0-9\s\-()]{7,15}$/.test(v), {
+    .refine((v) => !v || isValidPhoneNumber(v), {
       message: "Please enter a valid phone number",
     }),
   password: z
@@ -55,6 +56,7 @@ export default function SignUpPage() {
   const [showPassword, setShowPassword] = useState(false);
 
   const {
+    control,
     register,
     handleSubmit,
     formState: { errors, isSubmitting },
@@ -183,19 +185,31 @@ export default function SignUpPage() {
               (optional)
             </span>
           </Label>
-          <div className="group relative">
-            <Phone className={iconClass} aria-hidden="true" />
-            <Input
-              id="phone"
-              type="tel"
-              placeholder="+91 98765 43210"
-              autoComplete="tel"
-              aria-invalid={!!errors.phone}
-              aria-describedby={errors.phone ? "phone-error" : undefined}
-              className={cn("h-11 pl-10", errors.phone && inputError)}
-              {...register("phone")}
-            />
-          </div>
+          <Controller
+            name="phone"
+            control={control}
+            render={({ field: { onChange, value } }) => (
+              <PhoneInput
+                international
+                value={value || ""}
+                onChange={onChange}
+                placeholder="+1 (222) 333-4444"
+                className={cn(
+                  "flex items-center gap-2 rounded-lg border border-input bg-background px-3 py-2 shadow-sm transition-colors focus-within:border-ring focus-within:ring-1 focus-within:ring-ring disabled:cursor-not-allowed disabled:opacity-50",
+                  errors.phone && "border-destructive focus-visible:ring-destructive",
+                  "[&_.PhoneInputInput]:min-w-0 [&_.PhoneInputInput]:flex-1 [&_.PhoneInputInput]:bg-transparent [&_.PhoneInputInput]:text-sm [&_.PhoneInputInput]:outline-none"
+                )}
+                numberInputProps={{
+                  id: "phone",
+                  type: "tel",
+                  autoComplete: "tel",
+                  "aria-invalid": !!errors.phone,
+                  "aria-describedby": errors.phone ? "phone-error" : undefined,
+                  className: "h-11 min-w-0 flex-1 bg-transparent text-sm outline-none",
+                }}
+              />
+            )}
+          />
           {errors.phone && (
             <p id="phone-error" className="text-sm text-destructive">
               {errors.phone.message}
