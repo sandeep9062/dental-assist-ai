@@ -1,0 +1,117 @@
+import React from "react";
+import Image from "next/image";
+import { CheckCircle2, Mic } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { AIDoctorAgents } from "@/shared/list";
+import PageHeader from "../_components/PageHeader";
+
+export const metadata = { title: "AI agents" };
+
+// Rules every agent prompt should follow. Check each prompt against these.
+const PROMPT_CHECKLIST = [
+  "Says clearly it is an AI and gives general guidance only",
+  "Never diagnoses or prescribes medication",
+  "Tells the patient to call emergency services for swelling, trouble breathing, heavy bleeding or injury",
+  "Offers to book an appointment or connect a human",
+  "Asks about pain level, duration and swelling before suggesting a visit type",
+];
+
+const AiAgentsPage = () => {
+  return (
+    <>
+      <PageHeader
+        title="AI agents"
+        description="The AI dental specialists patients can talk to: their voice, description and instructions."
+        // TODO: wire to a form that saves a new agent to your database
+        action={<Button>Add agent</Button>}
+      />
+
+      <ul className="grid gap-4 lg:grid-cols-2">
+        {AIDoctorAgents.map((agent) => (
+          <li key={agent.id}>
+            <article className="flex h-full flex-col rounded-2xl border border-neutral-200 bg-white/60 p-5 shadow-sm backdrop-blur-sm transition-all duration-300 hover:border-blue-500/40 hover:shadow-lg hover:shadow-blue-500/10 dark:border-neutral-800 dark:bg-neutral-900/60">
+              <div className="flex items-start gap-4">
+                <Image
+                  src={agent.image}
+                  alt={`Portrait of ${agent.name}`}
+                  width={96}
+                  height={96}
+                  className="size-16 shrink-0 rounded-xl object-cover object-top ring-1 ring-black/5"
+                />
+                <div className="min-w-0 flex-1">
+                  <h2 className="truncate text-base font-semibold text-slate-700 dark:text-slate-200">
+                    {agent.name}
+                  </h2>
+                  <p className="text-sm text-neutral-600 dark:text-neutral-400">
+                    {agent.specialist}
+                  </p>
+                  <p className="mt-1.5 inline-flex items-center gap-1.5 rounded-full border border-neutral-200 px-2.5 py-0.5 text-xs text-neutral-600 dark:border-neutral-800 dark:text-neutral-400">
+                    <Mic className="size-3" aria-hidden />
+                    <span className="sr-only">Voice ID:</span>
+                    <code className="font-mono">{agent.voiceId}</code>
+                  </p>
+                </div>
+                {/* TODO: wire to an edit form */}
+                <Button variant="outline" size="sm">
+                  Edit
+                </Button>
+              </div>
+
+              <p className="mt-4 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">
+                {agent.description}
+              </p>
+
+              <details className="group mt-4 rounded-xl border border-neutral-200 bg-neutral-50/70 px-4 py-3 dark:border-neutral-800 dark:bg-neutral-950/40">
+                <summary className="flex cursor-pointer list-none items-center justify-between text-sm font-medium text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:text-slate-200 [&::-webkit-details-marker]:hidden">
+                  View instructions (prompt)
+                  <span
+                    aria-hidden
+                    className="text-lg leading-none text-blue-500 transition-transform duration-200 group-open:rotate-45"
+                  >
+                    +
+                  </span>
+                </summary>
+                <pre className="mt-3 max-h-64 overflow-y-auto whitespace-pre-wrap break-words font-sans text-xs leading-relaxed text-neutral-600 dark:text-neutral-400">
+                  {agent.agentPrompt}
+                </pre>
+              </details>
+            </article>
+          </li>
+        ))}
+      </ul>
+
+      {/* Prompt safety checklist */}
+      <section
+        aria-labelledby="checklist-title"
+        className="rounded-2xl border border-neutral-200 bg-white/60 p-6 backdrop-blur-sm dark:border-neutral-800 dark:bg-neutral-900/60"
+      >
+        <h2
+          id="checklist-title"
+          className="text-lg font-semibold text-slate-700 dark:text-slate-200"
+        >
+          Prompt safety checklist
+        </h2>
+        <p className="mt-1 text-sm text-neutral-600 dark:text-neutral-400">
+          Review every agent&apos;s instructions against these before launch and
+          after any change.
+        </p>
+        <ul className="mt-4 space-y-3">
+          {PROMPT_CHECKLIST.map((item) => (
+            <li
+              key={item}
+              className="flex items-start gap-3 text-sm text-neutral-700 dark:text-neutral-300"
+            >
+              <CheckCircle2
+                className="mt-0.5 size-4 shrink-0 text-blue-500"
+                aria-hidden
+              />
+              <span>{item}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </>
+  );
+};
+
+export default AiAgentsPage;

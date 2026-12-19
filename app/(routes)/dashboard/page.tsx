@@ -30,6 +30,9 @@ const Dashboard = () => {
 
       <div className="h-px w-full bg-gradient-to-r from-transparent via-neutral-300 to-transparent dark:via-neutral-700" />
 
+      {/* Specialists */}
+      <DoctorAgentList />
+
       {/* History */}
       <section aria-labelledby="history-title" className="space-y-5">
         <div className="space-y-1">
@@ -45,9 +48,6 @@ const Dashboard = () => {
         </div>
         <HistoryList />
       </section>
-
-      {/* Specialists */}
-      <DoctorAgentList />
     </div>
   );
 };

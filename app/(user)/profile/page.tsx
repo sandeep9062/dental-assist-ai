@@ -1,25 +1,23 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import {
-  ArrowLeft,
-  UserRound,
-  Mail,
-  Phone,
-  CreditCard,
-  ShieldCheck,
-  Settings,
-  Clock,
-  Stethoscope,
-  Pencil,
-  ChevronRight,
-  CalendarDays,
   Activity,
-  Loader2,
   AlertCircle,
+  CreditCard,
+  ChevronRight,
+  Clock,
+  Mail,
+  Pencil,
+  Phone,
   RefreshCw,
+  Settings,
+  ShieldCheck,
+  UserRound,
 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import AppHeader from "@/app/(routes)/dashboard/_components/AppHeader";
 
 interface User {
   id?: number;
@@ -29,12 +27,37 @@ interface User {
   credits?: number;
 }
 
+const QUICK_LINKS = [
+  {
+    title: "Account settings",
+    description: "Manage your account preferences",
+    icon: Settings,
+    href: "/dashboard/settings",
+  },
+  {
+    title: "Consultation history",
+    description: "Revisit your previous consultations",
+    icon: Clock,
+    href: "/history",
+  },
+  {
+    title: "Privacy and security",
+    description: "See how your information is protected",
+    icon: ShieldCheck,
+    href: "/security",
+  },
+];
+
+// Shared card style, same as the rest of the app
+const card =
+  "rounded-2xl border border-neutral-200 bg-white/60 shadow-sm backdrop-blur-sm dark:border-neutral-800 dark:bg-neutral-900/60";
+
 export default function UserProfilePage() {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  const fetchProfile = async () => {
+  const fetchProfile = useCallback(async () => {
     try {
       setLoading(true);
       setError("");
@@ -50,7 +73,6 @@ export default function UserProfilePage() {
       }
 
       const data = await response.json();
-
       setUser(data.user ?? data);
     } catch (err) {
       setError(
@@ -61,11 +83,11 @@ export default function UserProfilePage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
     fetchProfile();
-  }, []);
+  }, [fetchProfile]);
 
   const initials = (user?.name || "User")
     .trim()
@@ -75,312 +97,276 @@ export default function UserProfilePage() {
     .join("")
     .toUpperCase();
 
-  const quickLinks = [
+  const details = [
+    { label: "Full name", value: user?.name, icon: UserRound },
+    { label: "Email address", value: user?.email, icon: Mail },
+    { label: "Phone number", value: user?.phone, icon: Phone },
+  ];
+
+  const stats = [
     {
-      title: "Account Settings",
-      description: "Manage your account preferences",
-      icon: Settings,
-      href: "/dashboard/settings",
-      color: "bg-blue-50 text-blue-600",
+      label: "Available credits",
+      value: user?.credits ?? 0,
+      hint: "Credits in your account",
+      icon: CreditCard,
     },
     {
-      title: "Consultation History",
-      description: "Access your previous consultations",
-      icon: Clock,
-      href: "/dashboard",
-      color: "bg-purple-50 text-purple-600",
+      label: "Account status",
+      value: "Active",
+      hint: "Your account is accessible",
+      icon: Activity,
     },
     {
-      title: "Privacy & Security",
-      description: "Manage your personal information",
-      icon: ShieldCheck,
-      href: "/privacy",
-      color: "bg-emerald-50 text-emerald-600",
+      label: "User ID",
+      value: user?.id ?? "—",
+      hint: "Your account number",
+      icon: UserRound,
     },
   ];
 
-  if (loading) {
-    return (
-      <main className="flex min-h-screen items-center justify-center bg-slate-50">
-        <div className="text-center">
-          <Loader2 className="mx-auto animate-spin text-blue-600" size={36} />
-          <p className="mt-4 text-sm text-slate-500">Loading your profile...</p>
-        </div>
-      </main>
-    );
-  }
-
-  if (error || !user) {
-    return (
-      <main className="flex min-h-screen items-center justify-center bg-slate-50 px-5">
-        <div className="max-w-md rounded-2xl border border-slate-200 bg-white p-8 text-center">
-          <AlertCircle className="mx-auto text-red-500" size={36} />
-          <h2 className="mt-4 text-xl font-bold text-slate-900">
-            Unable to load profile
-          </h2>
-          <p className="mt-2 text-sm text-slate-500">
-            {error || "User information could not be found."}
-          </p>
-          <button
-            onClick={fetchProfile}
-            className="mt-6 inline-flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-3 text-sm font-semibold text-white hover:bg-blue-700"
-          >
-            <RefreshCw size={16} />
-            Try Again
-          </button>
-        </div>
-      </main>
-    );
-  }
-
   return (
-    <main className="min-h-screen bg-slate-50 text-slate-800">
-      {/* Header */}
-      <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-5 sm:px-8">
-          <div className="flex items-center gap-3">
-            <Link
-              href="/"
-              className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 text-slate-600 transition hover:bg-slate-100"
+    <div className="relative min-h-screen">
+      <AppHeader />
+
+      {/* Soft glow behind the top of the page */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute left-1/2 top-16 -z-10 h-56 w-[min(90vw,48rem)] -translate-x-1/2 rounded-full bg-blue-500/10 blur-3xl"
+      />
+
+      <main className="mx-auto w-full max-w-5xl space-y-6 px-4 py-8 md:px-6 md:py-12">
+        {/* Loading skeleton */}
+        {loading && (
+          <div
+            className="space-y-6"
+            aria-busy="true"
+            aria-label="Loading your profile"
+          >
+            <div className={`${card} h-48 animate-pulse`} />
+            <div className="grid gap-4 sm:grid-cols-3">
+              {[0, 1, 2].map((i) => (
+                <div key={i} className={`${card} h-32 animate-pulse`} />
+              ))}
+            </div>
+            <div className={`${card} h-64 animate-pulse`} />
+          </div>
+        )}
+
+        {/* Error */}
+        {!loading && (error || !user) && (
+          <div
+            role="alert"
+            className="mx-auto mt-10 flex max-w-md flex-col items-center gap-3 rounded-2xl border border-red-200 bg-red-50 px-6 py-10 text-center dark:border-red-900/50 dark:bg-red-950/30"
+          >
+            <AlertCircle className="size-8 text-red-500" aria-hidden />
+            <h1 className="text-lg font-bold text-slate-800 dark:text-slate-200">
+              Unable to load profile
+            </h1>
+            <p className="text-sm text-red-700 dark:text-red-300">
+              {error || "User information could not be found."}
+            </p>
+            <Button
+              variant="outline"
+              onClick={fetchProfile}
+              className="mt-2 gap-2"
             >
-              <ArrowLeft size={19} />
-            </Link>
-
-            <div>
-              <h1 className="text-xl font-bold text-slate-900">My Profile</h1>
-              <p className="text-xs text-slate-500">
-                Your personal account overview
-              </p>
-            </div>
+              <RefreshCw className="size-4" aria-hidden />
+              Try again
+            </Button>
           </div>
+        )}
 
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-600 text-white">
-            <Stethoscope size={21} />
-          </div>
-        </div>
-      </header>
+        {/* Profile */}
+        {!loading && !error && user && (
+          <>
+            {/* Hero */}
+            <section className={`${card} relative overflow-hidden`}>
+              <div
+                aria-hidden
+                className="absolute inset-x-0 top-0 mx-auto h-px w-40 bg-gradient-to-r from-transparent via-blue-500 to-transparent"
+              />
+              <div
+                aria-hidden
+                className="h-28 bg-gradient-to-r from-blue-500/20 via-blue-500/10 to-transparent sm:h-36"
+              />
 
-      <div className="mx-auto max-w-7xl px-5 py-8 sm:px-8">
-        {/* Profile Hero */}
-        <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
-          <div className="h-36 bg-gradient-to-r from-blue-700 via-blue-600 to-indigo-700 sm:h-48" />
+              <div className="px-6 pb-6 sm:px-8">
+                <div className="-mt-12 flex flex-wrap items-end justify-between gap-4">
+                  <div className="flex items-end gap-4">
+                    <div
+                      aria-hidden
+                      className="flex size-24 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-400 to-blue-600 text-3xl font-bold text-white shadow-md ring-4 ring-white dark:ring-neutral-950"
+                    >
+                      {initials}
+                    </div>
 
-          <div className="px-6 pb-7 sm:px-9">
-            <div className="-mt-12 flex flex-wrap items-end justify-between gap-5">
-              <div className="flex items-end gap-4">
-                <div className="flex h-24 w-24 items-center justify-center rounded-2xl border-4 border-white bg-blue-100 text-3xl font-bold text-blue-700 shadow-sm">
-                  {initials}
-                </div>
-
-                <div className="pb-1">
-                  <h2 className="text-xl font-bold text-slate-900 sm:text-2xl">
-                    {user.name || "MedAssist User"}
-                  </h2>
-                  <p className="mt-1 text-sm text-slate-500">{user.email}</p>
-                  <div className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700">
-                    <ShieldCheck size={14} />
-                    Registered User
+                    <div className="pb-1">
+                      <h1 className="text-xl font-bold tracking-tight text-slate-700 sm:text-2xl dark:text-slate-200">
+                        {user.name || "PearlDesk user"}
+                      </h1>
+                      <p className="mt-0.5 break-all text-sm text-neutral-600 dark:text-neutral-400">
+                        {user.email}
+                      </p>
+                      <p className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-blue-500/30 bg-blue-500/10 px-3 py-1 text-xs font-medium text-blue-600 dark:text-blue-400">
+                        <ShieldCheck className="size-3.5" aria-hidden />
+                        Registered user
+                      </p>
+                    </div>
                   </div>
+
+                  <Button asChild className="gap-2">
+                    <Link href="/dashboard/settings">
+                      <Pencil className="size-4" aria-hidden />
+                      Edit profile
+                    </Link>
+                  </Button>
                 </div>
               </div>
+            </section>
 
-              <Link
-                href="/dashboard/settings"
-                className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-blue-700"
+            {/* Stats */}
+            <ul className="grid gap-4 sm:grid-cols-3">
+              {stats.map(({ label, value, hint, icon: Icon }) => (
+                <li key={label} className={`${card} p-5`}>
+                  <div className="flex items-start justify-between">
+                    <div>
+                      <p className="text-sm text-neutral-600 dark:text-neutral-400">
+                        {label}
+                      </p>
+                      <p className="mt-2 text-2xl font-bold tracking-tight text-slate-700 dark:text-slate-100">
+                        {value}
+                      </p>
+                    </div>
+                    <span className="flex size-10 items-center justify-center rounded-full bg-blue-500/10 text-blue-500">
+                      <Icon className="size-5" aria-hidden />
+                    </span>
+                  </div>
+                  <p className="mt-3 text-xs text-neutral-500">{hint}</p>
+                </li>
+              ))}
+            </ul>
+
+            {/* Details + links */}
+            <div className="grid items-start gap-6 lg:grid-cols-[1.5fr_1fr]">
+              <section
+                aria-labelledby="personal-title"
+                className={`${card} p-6 sm:p-8`}
               >
-                <Pencil size={16} />
-                Edit Profile
-              </Link>
-            </div>
-          </div>
-        </section>
-
-        {/* Account Stats */}
-        <section className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          <div className="rounded-2xl border border-slate-200 bg-white p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-slate-500">Available Credits</p>
-                <h3 className="mt-2 text-3xl font-bold text-slate-900">
-                  {user.credits ?? 0}
-                </h3>
-              </div>
-              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
-                <CreditCard size={23} />
-              </div>
-            </div>
-            <p className="mt-4 text-xs text-slate-400">
-              Credits available in your account
-            </p>
-          </div>
-
-          <div className="rounded-2xl border border-slate-200 bg-white p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-slate-500">Account Status</p>
-                <h3 className="mt-2 text-xl font-bold text-emerald-600">
-                  Active
-                </h3>
-              </div>
-              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
-                <Activity size={23} />
-              </div>
-            </div>
-            <p className="mt-4 text-xs text-slate-400">
-              Your account is accessible
-            </p>
-          </div>
-
-          <div className="rounded-2xl border border-slate-200 bg-white p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-slate-500">User ID</p>
-                <h3 className="mt-2 text-xl font-bold text-slate-900">
-                  {user.id ?? "—"}
-                </h3>
-              </div>
-              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-purple-50 text-purple-600">
-                <UserRound size={23} />
-              </div>
-            </div>
-            <p className="mt-4 text-xs text-slate-400">
-              Your account identification number
-            </p>
-          </div>
-        </section>
-
-        {/* Profile Information */}
-        <section className="mt-7 grid items-start gap-6 lg:grid-cols-[1.5fr_1fr]">
-          <div className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-5">
-              <div>
-                <h3 className="text-lg font-bold text-slate-900">
-                  Personal Information
-                </h3>
-                <p className="mt-1 text-sm text-slate-500">
+                <h2
+                  id="personal-title"
+                  className="text-lg font-semibold text-slate-700 dark:text-slate-200"
+                >
+                  Personal information
+                </h2>
+                <p className="mt-1 text-sm text-neutral-600 dark:text-neutral-400">
                   Your registered account details
                 </p>
-              </div>
-              <UserRound className="text-blue-600" size={23} />
-            </div>
 
-            <div className="mt-6 space-y-6">
-              <div className="flex items-start gap-4">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
-                  <UserRound size={19} />
-                </div>
-                <div>
-                  <p className="text-xs text-slate-500">Full Name</p>
-                  <p className="mt-1 font-semibold text-slate-800">
-                    {user.name || "Not provided"}
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex items-start gap-4">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-purple-50 text-purple-600">
-                  <Mail size={19} />
-                </div>
-                <div className="min-w-0">
-                  <p className="text-xs text-slate-500">Email Address</p>
-                  <p className="mt-1 break-all font-semibold text-slate-800">
-                    {user.email || "Not provided"}
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex items-start gap-4">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
-                  <Phone size={19} />
-                </div>
-                <div>
-                  <p className="text-xs text-slate-500">Phone Number</p>
-                  <p className="mt-1 font-semibold text-slate-800">
-                    {user.phone || "Not provided"}
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            <Link
-              href="/dashboard/settings"
-              className="mt-8 inline-flex items-center gap-2 text-sm font-semibold text-blue-600 hover:text-blue-700"
-            >
-              Manage personal information
-              <ChevronRight size={16} />
-            </Link>
-          </div>
-
-          {/* Quick Links */}
-          <div className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">
-            <h3 className="text-lg font-bold text-slate-900">
-              Account Management
-            </h3>
-            <p className="mt-1 text-sm text-slate-500">
-              Manage your MedAssist account
-            </p>
-
-            <div className="mt-6 space-y-3">
-              {quickLinks.map((item) => {
-                const Icon = item.icon;
-
-                return (
-                  <Link
-                    key={item.title}
-                    href={item.href}
-                    className="flex items-center gap-3 rounded-xl border border-slate-100 p-4 transition hover:border-blue-200 hover:bg-slate-50"
-                  >
+                <dl className="mt-6 divide-y divide-neutral-200 dark:divide-neutral-800">
+                  {details.map(({ label, value, icon: Icon }) => (
                     <div
-                      className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${item.color}`}
+                      key={label}
+                      className="flex items-center gap-4 py-4 first:pt-0"
                     >
-                      <Icon size={20} />
+                      <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-blue-500/10 text-blue-500">
+                        <Icon className="size-[18px]" aria-hidden />
+                      </span>
+                      <div className="min-w-0">
+                        <dt className="text-xs text-neutral-500">{label}</dt>
+                        <dd className="mt-0.5 break-all text-sm font-medium text-slate-700 dark:text-slate-200">
+                          {value || (
+                            <span className="font-normal text-neutral-400">
+                              Not provided
+                            </span>
+                          )}
+                        </dd>
+                      </div>
                     </div>
+                  ))}
+                </dl>
 
-                    <div className="min-w-0 flex-1">
-                      <p className="text-sm font-semibold text-slate-800">
-                        {item.title}
-                      </p>
-                      <p className="mt-1 text-xs text-slate-500">
-                        {item.description}
-                      </p>
-                    </div>
+                <Link
+                  href="/dashboard/settings"
+                  className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-blue-600 hover:underline dark:text-blue-400"
+                >
+                  Manage personal information
+                  <ChevronRight className="size-4" aria-hidden />
+                </Link>
+              </section>
 
-                    <ChevronRight
-                      size={17}
-                      className="shrink-0 text-slate-400"
-                    />
-                  </Link>
-                );
-              })}
+              <section
+                aria-labelledby="manage-title"
+                className={`${card} p-6 sm:p-8`}
+              >
+                <h2
+                  id="manage-title"
+                  className="text-lg font-semibold text-slate-700 dark:text-slate-200"
+                >
+                  Account management
+                </h2>
+                <p className="mt-1 text-sm text-neutral-600 dark:text-neutral-400">
+                  Quick links for your account
+                </p>
+
+                <ul className="mt-6 space-y-3">
+                  {QUICK_LINKS.map(
+                    ({ title, description, icon: Icon, href }) => (
+                      <li key={title}>
+                        <Link
+                          href={href}
+                          className="group flex items-center gap-3 rounded-xl border border-neutral-200 p-3.5 transition-all duration-300 hover:-translate-y-0.5 hover:border-blue-500/40 hover:bg-blue-500/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:border-neutral-800"
+                        >
+                          <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-blue-500/10 text-blue-500">
+                            <Icon className="size-5" aria-hidden />
+                          </span>
+                          <span className="min-w-0 flex-1">
+                            <span className="block text-sm font-medium text-slate-700 dark:text-slate-200">
+                              {title}
+                            </span>
+                            <span className="mt-0.5 block text-xs text-neutral-500">
+                              {description}
+                            </span>
+                          </span>
+                          <ChevronRight
+                            className="size-4 shrink-0 text-neutral-400 transition-transform group-hover:translate-x-0.5"
+                            aria-hidden
+                          />
+                        </Link>
+                      </li>
+                    ),
+                  )}
+                </ul>
+              </section>
             </div>
-          </div>
-        </section>
 
-        {/* Security Notice */}
-        <section className="mt-7 flex items-start gap-4 rounded-2xl border border-blue-200 bg-blue-50 p-5 sm:p-6">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white text-blue-600">
-            <ShieldCheck size={23} />
-          </div>
-
-          <div>
-            <h3 className="font-semibold text-blue-900">
-              Your privacy matters
-            </h3>
-            <p className="mt-1 text-sm leading-6 text-blue-800">
-              Keep your account credentials secure. Review our privacy policy to
-              understand how your personal and consultation information is
-              handled.
-            </p>
-            <Link
-              href="/privacy"
-              className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-blue-700 hover:underline"
+            {/* Privacy notice */}
+            <section
+              aria-label="Privacy notice"
+              className="relative flex items-start gap-4 overflow-hidden rounded-2xl border border-blue-500/30 bg-blue-500/5 p-5 sm:p-6"
             >
-              Read Privacy Policy
-              <ChevronRight size={15} />
-            </Link>
-          </div>
-        </section>
-      </div>
-    </main>
+              <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-blue-500/10 text-blue-500">
+                <ShieldCheck className="size-5" aria-hidden />
+              </span>
+              <div>
+                <h2 className="font-semibold text-slate-700 dark:text-slate-200">
+                  Your privacy matters
+                </h2>
+                <p className="mt-1 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">
+                  Keep your account credentials secure. Read how your personal
+                  and consultation information is handled.
+                </p>
+                <Link
+                  href="/security"
+                  className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-blue-600 hover:underline dark:text-blue-400"
+                >
+                  Security and privacy
+                  <ChevronRight className="size-4" aria-hidden />
+                </Link>
+              </div>
+            </section>
+          </>
+        )}
+      </main>
+    </div>
   );
 }
