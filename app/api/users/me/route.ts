@@ -15,6 +15,7 @@ export async function GET(req: NextRequest) {
     const [user] = await db
       .select({
         id: usersTable.id,
+        role: usersTable.role,
         name: usersTable.name,
         email: usersTable.email,
         phone: usersTable.phone,

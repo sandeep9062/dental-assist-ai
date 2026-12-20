@@ -14,6 +14,8 @@ const Navbar = () => {
   const { userDetail, loading, refreshUser, signOut } =
     useContext(UserDetailContext);
 
+  console.log(userDetail, "check-08u7");
+
   return (
     <nav className="sticky top-0 z-50 flex w-full items-center justify-between border-t border-b border-neutral-200 bg-white/80 px-4 py-3 backdrop-blur-md md:px-8 dark:border-neutral-800 dark:bg-neutral-950/80">
       {/* Logo */}
@@ -29,6 +31,28 @@ const Navbar = () => {
       </Link>
 
       <div className="flex h-9 items-center">
+        <div className="flex m-6 items-center">
+          {userDetail?.role === "admin" ? (
+            <Button
+              asChild
+              className="rounded-full px-6 bg-red-600 hover:bg-red-700 text-white font-semibold shadow-md shadow-indigo-200 hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200"
+            >
+              <Link href="/admin" className="flex items-center gap-2">
+                Admin Dashboard
+              </Link>
+            </Button>
+          ) : userDetail?.role === "clinic_staff" ? (
+            <Button
+              asChild
+              className=" rounded-full px-6 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold shadow-md shadow-emerald-200 hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200"
+            >
+              <Link href="/clinic" className="flex items-center gap-2">
+                Clinic Dashboard
+              </Link>
+            </Button>
+          ) : null}
+        </div>
+
         {loading ? (
           // Placeholder while auth state loads, avoids a login-button flash
           <div className="size-9 animate-pulse rounded-full bg-neutral-200 dark:bg-neutral-800" />

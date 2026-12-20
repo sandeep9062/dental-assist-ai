@@ -6,12 +6,17 @@ interface UserDetail {
   name: string;
   phone?: string;
   email?: string;
+  role?: string;
   imageUrl?: string | null;
 }
 
 export const UserDetailContext = createContext<any>(undefined);
 
-export function UserDetailProvider({ children }: { children: React.ReactNode }) {
+export function UserDetailProvider({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   const [userDetail, setUserDetail] = useState<UserDetail>({
     name: "",
     email: "",
