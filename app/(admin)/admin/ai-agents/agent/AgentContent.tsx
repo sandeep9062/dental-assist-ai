@@ -3,7 +3,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ArrowLeft, Loader2, Mic, Send } from "lucide-react";
+import { ArrowLeft, Loader2, Mic, Send, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -63,7 +63,9 @@ export default function AgentContent() {
   const [dragging, setDragging] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const busy = saving || fetching;
+  const [deleting, setDeleting] = useState(false);
+
+  const busy = saving || fetching || deleting;
 
   const handleChange = (field: keyof FormData, value: string | boolean) => {
     setForm((prev) => ({ ...prev, [field]: value }));
@@ -242,6 +244,40 @@ export default function AgentContent() {
     } finally {
       setUploadingImage(false);
       setSaving(false);
+    }
+  };
+
+  const handleDelete = async () => {
+    if (!agentId) return;
+
+    const confirmed = window.confirm(
+      `Delete "${form.name || "this agent"}"? This cannot be undone.`,
+    );
+    if (!confirmed) return;
+
+    setDeleting(true);
+    setError(null);
+
+    try {
+      const res = await fetch(`/api/admin/ai-agents?id=${agentId}`, {
+        method: "DELETE",
+        credentials: "include",
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        throw new Error(data.error || "Failed to delete agent");
+      }
+
+      toast.success("AI agent deleted");
+      router.push("/admin/ai-agents");
+    } catch (err) {
+      const message =
+        err instanceof Error ? err.message : "Failed to delete agent";
+      setError(message);
+      toast.error(message);
+      setDeleting(false);
     }
   };
 
@@ -481,6 +517,21 @@ export default function AgentContent() {
           >
             Cancel
           </Button>
+          {isEdit && (
+            <Button
+              type="button"
+              variant="destructive"
+              onClick={handleDelete}
+              disabled={busy}
+            >
+              {deleting ? (
+                <Loader2 className="size-4 animate-spin" aria-hidden />
+              ) : (
+                <Trash2 className="size-4" aria-hidden />
+              )}
+              {deleting ? "Deleting…" : "Delete"}
+            </Button>
+          )}
         </div>
       </form>
 

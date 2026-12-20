@@ -137,6 +137,45 @@ export async function POST(req: NextRequest) {
   }
 }
 
+// DELETE /api/admin/ai-agents?id=123
+// Permanently deletes an AI agent from the ai_agents database table.
+export async function DELETE(req: NextRequest) {
+  const authUser = getAuthUser(req);
+
+  if (!authUser) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  try {
+    const id = parseId(new URL(req.url).searchParams.get("id"));
+
+    if (id === null) {
+      return NextResponse.json(
+        { error: "A valid agent ID is required" },
+        { status: 400 },
+      );
+    }
+
+    const [deleted] = await db
+      .delete(aiAgentsTable)
+      .where(eq(aiAgentsTable.id, id))
+      .returning({ id: aiAgentsTable.id });
+
+    if (!deleted) {
+      return NextResponse.json({ error: "Agent not found" }, { status: 404 });
+    }
+
+    return NextResponse.json({ success: true });
+  } catch (error) {
+    console.error("Error deleting ai agent:", error);
+
+    return NextResponse.json(
+      { error: "Internal server error" },
+      { status: 500 },
+    );
+  }
+}
+
 // PATCH /api/admin/ai-agents?id=123
 // Updates an existing AI agent in the ai_agents database table.
 export async function PATCH(req: NextRequest) {
