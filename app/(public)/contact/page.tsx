@@ -255,7 +255,7 @@ export default function ContactPage() {
 
       {/* FAQ */}
       <section className="px-6 pb-20">
-        <div className="mx-auto max-w-3xl">
+        <div className="mx-auto max-w-7xl">
           <div className="mb-10 text-center">
             <h2 className="text-3xl font-extrabold tracking-tight text-slate-900">
               Frequently asked questions
@@ -325,7 +325,7 @@ export default function ContactPage() {
 
       {/* Privacy note */}
       <section className="px-6 pb-16">
-        <div className="mx-auto flex max-w-4xl items-start gap-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <div className="mx-auto flex max-w-7xl items-start gap-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
           <div className="rounded-2xl border border-neutral-200 bg-white/60 p-5 shadow-sm backdrop-blur-sm">
             <ShieldCheck size={24} />
           </div>
