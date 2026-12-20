@@ -35,6 +35,8 @@ const Footer = () => {
 
   const productLinks: FooterLink[] = [
     { label: "Home", href: "/" },
+    { label: "For Clinics", href: "/for-clinics" },
+
     { label: "Pricing", href: "/pricing" },
     {
       label: "Talk to the Assistant",
