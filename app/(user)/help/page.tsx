@@ -3,7 +3,6 @@
 import { useState } from "react";
 import Link from "next/link";
 import {
-  ArrowLeft,
   Search,
   MessageCircle,
   Headphones,
@@ -15,15 +14,23 @@ import {
   ChevronRight,
   Mail,
   Clock,
-  Stethoscope,
   HelpCircle,
   AlertCircle,
   Send,
-  FileText,
   ExternalLink,
+  Phone,
+  MapPin,
 } from "lucide-react";
+
 import AppHeader from "@/app/(routes)/dashboard/_components/AppHeader";
 import Footer from "@/components/Footer";
+
+const CONTACT = {
+  email: "sandeepsaini157219@gmail.com",
+  phone: "9729907448",
+  hours: "Mon – Fri, 9 AM – 6 PM",
+  address: "Sector 12, Panchkula, Haryana, India",
+};
 
 const categories = [
   {
@@ -152,9 +159,10 @@ export default function HelpSupportPage() {
   return (
     <>
       <AppHeader />
+
       <main className="min-h-screen bg-slate-50 text-slate-800">
-        {/* Hero */}
-        <section className="bg-gradient-to-br from-[#F07832] to-[#F07832] px-5 py-16 text-center text-white sm:px-8">
+        {/* Hero Section */}
+        <section className="bg-gradient-to-br from-[#F07832] to-[#e86625] px-5 py-16 text-center text-white sm:px-8">
           <div className="mx-auto max-w-7xl">
             <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-white/15">
               <Headphones size={28} />
@@ -164,7 +172,7 @@ export default function HelpSupportPage() {
               How can we help you?
             </h1>
 
-            <p className="mx-auto mt-4 max-w-xl text-sm leading-7 text-white sm:text-base">
+            <p className="mx-auto mt-4 max-w-xl text-sm leading-7 text-white/90 sm:text-base">
               Find answers to common questions, troubleshoot issues, or get in
               touch with our support team.
             </p>
@@ -172,6 +180,7 @@ export default function HelpSupportPage() {
             {/* Search */}
             <div className="mx-auto mt-8 flex max-w-xl items-center gap-3 rounded-xl bg-white px-4 py-3 shadow-lg">
               <Search className="shrink-0 text-slate-400" size={21} />
+
               <input
                 type="search"
                 value={search}
@@ -192,6 +201,7 @@ export default function HelpSupportPage() {
             <h2 className="text-2xl font-bold text-slate-900">
               Browse by topic
             </h2>
+
             <p className="mt-2 text-sm text-slate-500">
               Choose a category to find relevant answers.
             </p>
@@ -208,9 +218,9 @@ export default function HelpSupportPage() {
                     setActiveCategory(category.title);
                     setOpenFaq(null);
                   }}
-                  className={`rounded-xl border bg-white p-5 text-left transition hover:-translate-y-1 hover:border-blue-300 hover:shadow-md ${
+                  className={`rounded-xl border bg-white p-5 text-left transition-all duration-200 hover:-translate-y-1 hover:border-orange-300 hover:shadow-md ${
                     activeCategory === category.title
-                      ? "border-blue-500 ring-2 ring-blue-100"
+                      ? "border-[#F07832] ring-2 ring-orange-100"
                       : "border-slate-200"
                   }`}
                 >
@@ -228,7 +238,7 @@ export default function HelpSupportPage() {
                     {category.description}
                   </p>
 
-                  <div className="mt-4 flex items-center gap-1 text-sm font-medium text-blue-600">
+                  <div className="mt-4 flex items-center gap-1 text-sm font-medium text-[#F07832]">
                     Explore
                     <ChevronRight size={16} />
                   </div>
@@ -245,6 +255,7 @@ export default function HelpSupportPage() {
               <h2 className="text-2xl font-bold text-slate-900">
                 Frequently Asked Questions
               </h2>
+
               <p className="mt-2 text-sm text-slate-500">
                 Find quick answers to common questions.
               </p>
@@ -256,13 +267,13 @@ export default function HelpSupportPage() {
                 setSearch("");
                 setOpenFaq(0);
               }}
-              className="text-sm font-medium text-blue-600 hover:underline"
+              className="text-sm font-medium text-[#F07832] hover:underline"
             >
               Clear filters
             </button>
           </div>
 
-          {/* Category filters */}
+          {/* Category Filters */}
           <div className="mb-6 flex flex-wrap gap-2">
             {["All", ...categories.map((category) => category.title)].map(
               (category) => (
@@ -274,8 +285,8 @@ export default function HelpSupportPage() {
                   }}
                   className={`rounded-full px-4 py-2 text-sm font-medium transition ${
                     activeCategory === category
-                      ? "bg-blue-600 text-white"
-                      : "border border-slate-200 bg-white text-slate-600 hover:bg-slate-100"
+                      ? "bg-[#F07832] text-white shadow-md shadow-orange-200"
+                      : "border border-slate-200 bg-white text-slate-600 hover:bg-orange-50 hover:text-[#F07832]"
                   }`}
                 >
                   {category}
@@ -284,6 +295,7 @@ export default function HelpSupportPage() {
             )}
           </div>
 
+          {/* FAQ Accordion */}
           <div className="space-y-3">
             {filteredFaqs.length > 0 ? (
               filteredFaqs.map((faq) => {
@@ -293,7 +305,7 @@ export default function HelpSupportPage() {
                 return (
                   <div
                     key={faq.question}
-                    className="overflow-hidden rounded-xl border border-slate-200 bg-white"
+                    className="overflow-hidden rounded-xl border border-slate-200 bg-white transition-shadow hover:shadow-sm"
                   >
                     <button
                       onClick={() => setOpenFaq(isOpen ? null : originalIndex)}
@@ -301,9 +313,10 @@ export default function HelpSupportPage() {
                       aria-expanded={isOpen}
                     >
                       <div>
-                        <span className="mb-2 block text-xs font-medium text-blue-600">
+                        <span className="mb-2 block text-xs font-medium text-[#F07832]">
                           {faq.category}
                         </span>
+
                         <span className="font-semibold text-slate-900">
                           {faq.question}
                         </span>
@@ -328,9 +341,11 @@ export default function HelpSupportPage() {
             ) : (
               <div className="rounded-xl border border-slate-200 bg-white px-5 py-12 text-center">
                 <HelpCircle size={35} className="mx-auto text-slate-300" />
+
                 <h3 className="mt-4 font-semibold text-slate-900">
                   No results found
                 </h3>
+
                 <p className="mt-2 text-sm text-slate-500">
                   Try another search term or choose a different category.
                 </p>
@@ -342,8 +357,8 @@ export default function HelpSupportPage() {
         {/* Contact Support */}
         <section className="bg-white py-16">
           <div className="mx-auto max-w-7xl px-5 sm:px-8">
-            <div className="mx-auto max-w-7xl text-center">
-              <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-50 text-blue-600">
+            <div className="mx-auto max-w-3xl text-center">
+              <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-orange-50 text-[#F07832]">
                 <MessageCircle size={27} />
               </div>
 
@@ -352,58 +367,128 @@ export default function HelpSupportPage() {
               </h2>
 
               <p className="mt-3 text-sm leading-7 text-slate-500 sm:text-base">
-                Couldn't find the answer you were looking for? Our support team
-                is here to help you with technical issues, account questions,
-                and billing concerns.
+                Couldn't find the answer you were looking for? Contact our
+                support team for assistance with technical issues, account
+                questions, and billing concerns.
               </p>
+            </div>
 
-              <div className="mt-8 grid gap-4 text-left sm:grid-cols-2">
-                <div className="rounded-xl border border-slate-200 p-6">
-                  <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
-                    <Mail size={22} />
-                  </div>
-
-                  <h3 className="mt-4 font-semibold text-slate-900">
-                    Email Support
-                  </h3>
-
-                  <p className="mt-2 text-sm leading-6 text-slate-500">
-                    Send us your questions or describe the issue you're
-                    experiencing.
-                  </p>
-
-                  <a
-                    href="mailto:support@medassist.com?subject=PearlDesk%20Support%20Request"
-                    className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-blue-600 hover:underline"
-                  >
-                    support@medassist.com
-                    <ExternalLink size={14} />
-                  </a>
+            {/* Contact Information Cards */}
+            <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+              {/* Email */}
+              <div className="rounded-2xl border border-slate-200 bg-white p-6 transition-all duration-200 hover:-translate-y-1 hover:border-orange-200 hover:shadow-lg">
+                <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-orange-50 text-[#F07832]">
+                  <Mail size={23} />
                 </div>
 
-                <div className="rounded-xl border border-slate-200 p-6">
-                  <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
-                    <Clock size={22} />
-                  </div>
+                <h3 className="mt-5 font-semibold text-slate-900">
+                  Email Support
+                </h3>
 
-                  <h3 className="mt-4 font-semibold text-slate-900">
-                    Support Availability
-                  </h3>
+                <p className="mt-2 text-sm leading-6 text-slate-500">
+                  Send us your questions or describe the issue you're
+                  experiencing.
+                </p>
 
-                  <p className="mt-2 text-sm leading-6 text-slate-500">
-                    Contact us by email. Our team will respond as soon as
-                    possible during support hours.
-                  </p>
-
-                  <p className="mt-4 text-sm font-semibold text-emerald-600">
-                    Email support available
-                  </p>
-                </div>
+                <a
+                  href={`mailto:${CONTACT.email}?subject=PearlDesk%20Support%20Request`}
+                  className="mt-4 inline-flex items-center gap-2 break-all text-sm font-semibold text-[#F07832] hover:underline"
+                >
+                  {CONTACT.email}
+                  <ExternalLink size={14} className="shrink-0" />
+                </a>
               </div>
 
+              {/* Phone */}
+              <div className="rounded-2xl border border-slate-200 bg-white p-6 transition-all duration-200 hover:-translate-y-1 hover:border-emerald-200 hover:shadow-lg">
+                <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
+                  <Phone size={23} />
+                </div>
+
+                <h3 className="mt-5 font-semibold text-slate-900">
+                  Phone Support
+                </h3>
+
+                <p className="mt-2 text-sm leading-6 text-slate-500">
+                  Reach out to us directly for support and assistance.
+                </p>
+
+                <a
+                  href={`tel:+91${CONTACT.phone}`}
+                  className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-emerald-600 hover:underline"
+                >
+                  +91 {CONTACT.phone}
+                  <ExternalLink size={14} />
+                </a>
+              </div>
+
+              {/* Support Hours */}
+              <div className="rounded-2xl border border-slate-200 bg-white p-6 transition-all duration-200 hover:-translate-y-1 hover:border-blue-200 hover:shadow-lg">
+                <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
+                  <Clock size={23} />
+                </div>
+
+                <h3 className="mt-5 font-semibold text-slate-900">
+                  Support Hours
+                </h3>
+
+                <p className="mt-2 text-sm leading-6 text-slate-500">
+                  Our support team is available during the following hours.
+                </p>
+
+                <p className="mt-4 text-sm font-semibold text-blue-600">
+                  {CONTACT.hours}
+                </p>
+
+                <p className="mt-1 text-xs text-slate-400">
+                  Indian Standard Time (IST)
+                </p>
+              </div>
+
+              {/* Location */}
+              <div className="rounded-2xl border border-slate-200 bg-white p-6 transition-all duration-200 hover:-translate-y-1 hover:border-purple-200 hover:shadow-lg">
+                <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-purple-50 text-purple-600">
+                  <MapPin size={23} />
+                </div>
+
+                <h3 className="mt-5 font-semibold text-slate-900">
+                  Our Location
+                </h3>
+
+                <p className="mt-2 text-sm leading-6 text-slate-500">
+                  Find us in Panchkula, Haryana, India.
+                </p>
+
+                <p className="mt-3 text-sm font-medium leading-6 text-slate-700">
+                  {CONTACT.address}
+                </p>
+
+                <a
+                  href="https://www.google.com/maps/search/?api=1&query=Sector+12+Panchkula+Haryana+India"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-purple-600 hover:underline"
+                >
+                  View Location
+                  <ExternalLink size={14} />
+                </a>
+              </div>
+            </div>
+
+            {/* Contact CTA */}
+            <div className="mt-10 overflow-hidden rounded-2xl bg-gradient-to-r from-[#F07832] to-[#e86625] px-6 py-10 text-center text-white sm:px-10">
+              <h3 className="text-2xl font-bold">
+                Need personalized assistance?
+              </h3>
+
+              <p className="mx-auto mt-3 max-w-lg text-sm leading-6 text-white/90">
+                We're happy to help. Send us an email and our support team will
+                get back to you during business hours.
+              </p>
+
               <a
-                href="mailto:support@medassist.com?subject=PearlDesk%20Support%20Request"
-                className="mt-8 inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-7 py-3.5 text-sm font-semibold text-white shadow-lg shadow-blue-600/20 transition hover:bg-blue-700"
+                href={`mailto:${CONTACT.email}?subject=PearlDesk%20Support%20Request`}
+                className="mt-7 inline-flex items-center justify-center gap-2 rounded-xl bg-white px-7 py-3.5 text-sm font-bold text-[#F07832] shadow-lg transition-all duration-200 hover:-translate-y-0.5 hover:bg-orange-50"
               >
                 <Send size={17} />
                 Contact Support
@@ -416,8 +501,10 @@ export default function HelpSupportPage() {
         <section className="mx-auto max-w-7xl px-5 py-8 sm:px-8">
           <div className="flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 p-5">
             <AlertCircle className="mt-0.5 shrink-0 text-red-600" size={22} />
+
             <div>
               <h3 className="font-semibold text-red-900">Dental Emergency?</h3>
+
               <p className="mt-1 text-sm leading-6 text-red-800">
                 PearlDesk is not an emergency dental service. If you are
                 experiencing a dental emergency, contact your local emergency
@@ -427,25 +514,6 @@ export default function HelpSupportPage() {
             </div>
           </div>
         </section>
-
-        {/* Footer */}
-        <footer className="border-t border-slate-200 bg-white px-5 py-7">
-          <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 text-sm text-slate-500 sm:flex-row">
-            <p>© {new Date().getFullYear()} PearlDesk. All rights reserved.</p>
-
-            <div className="flex flex-wrap justify-center gap-6">
-              <Link href="/terms" className="hover:text-blue-600">
-                Terms & Conditions
-              </Link>
-              <Link href="/privacy" className="hover:text-blue-600">
-                Privacy Policy
-              </Link>
-              <Link href="/help" className="font-medium text-blue-600">
-                Help & Support
-              </Link>
-            </div>
-          </div>
-        </footer>
       </main>
 
       <Footer />
