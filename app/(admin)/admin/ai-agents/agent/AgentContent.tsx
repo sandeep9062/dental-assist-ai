@@ -56,6 +56,9 @@ export default function AgentContent() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [fetching, setFetching] = useState(false);
+  const [uploadingImage, setUploadingImage] = useState(false);
+  const [imagePreview, setImagePreview] = useState<string | null>(form.image || null);
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
 
   const handleChange = (field: keyof FormData, value: string | boolean) => {
     setForm((prev) => ({ ...prev, [field]: value }));
@@ -119,10 +122,56 @@ export default function AgentContent() {
     };
   }, [isEdit, agentId]);
 
+  // Update image preview when form.image changes
+  useEffect(() => {
+    setImagePreview(form.image || null);
+  }, [form.image]);
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      setSelectedFile(file);
+      const reader = new FileReader();
+      reader.onload = (readerEvent) => {
+        setImagePreview(readerEvent.target?.result as string);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSaving(true);
     setError(null);
+
+    // Upload image to Cloudinary if a new file was selected
+    if (selectedFile) {
+      setUploadingImage(true);
+
+      const formData = new FormData();
+      formData.append("image", selectedFile);
+      formData.append("id", agentId || "");
+
+      const uploadRes = await fetch(
+        "/api/admin/ai-agents-upload/image?id=" + (agentId || ""),
+        {
+          method: "POST",
+          credentials: "include",
+          body: formData,
+        },
+      );
+
+      const uploadData = await uploadRes.json();
+
+      if (!uploadRes.ok) {
+        throw new Error(uploadData.error || "Failed to upload image");
+      }
+
+      // Update form image with Cloudinary URL
+      setForm((prev) => ({ ...prev, image: uploadData.imageUrl }));
+      setImagePreview(uploadData.imageUrl);
+      toast.success("Image uploaded successfully");
+    }
 
     try {
       if (isEdit && agentId) {
@@ -244,6 +293,49 @@ export default function AgentContent() {
           <p className="text-xs text-neutral-500">
             Public URL of the agent's portrait image.
           </p>
+        </div>
+
+        {/* Drag and drop image upload */}
+        <div className="mt-3">
+          <Label>Or upload image</Label>
+          <div className="border-2 border-dashed rounded-xl cursor-pointer p-6 text-center transition-colors">
+            <p className="text-sm text-neutral-500 mb-2">
+              Drag & drop an image or click to upload
+            </p>
+            <input
+              id="image-drop-input"
+              type="file"
+              accept="image/*"
+              style={{ display: "none" }}
+              onChange={(e) => {
+                if (e.target.files?.[0]) {
+                  const file = e.target.files[0];
+                  const reader = new FileReader();
+                  reader.onload = (readerEvent) => {
+                    setImagePreview(readerEvent.target?.result as string);
+                    setSelectedFile(file);
+                  };
+                  reader.readAsDataURL(file);
+                }
+              }}
+            />
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => document.getElementById("image-drop-input")?.click()}
+              disabled={saving || fetching}
+            >
+              Browse Files
+            </Button>
+          </div>
+          {imagePreview && (
+            <img
+              src={imagePreview}
+              alt="Agent preview"
+              className="mt-3 w-full max-w-xs rounded object-cover"
+              style={{ maxHeight: 200 }}
+            />
+          )}
         </div>
 
         <div className="space-y-2">
