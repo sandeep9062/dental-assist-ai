@@ -1,14 +1,15 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { AlertCircle, Eye, EyeOff, Loader2, Lock, Mail } from "lucide-react";
-import { toast } from "sonner";
 
+import { useSearchParams } from "next/navigation";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -67,8 +68,18 @@ export default function SignInPage() {
       }
 
       // Token is set in an HTTP-only cookie by the server
-      toast.success("Signed in successfully");
-      router.push("/dashboard");
+
+      if (result.user.role === "clinic_staff") {
+        toast.success("Welcome Clinic Staff!");
+        router.push("/clinic");
+      } else if (result.user.role === "admin") {
+        toast.success("Welcome Admin!");
+        router.push("/admin");
+      } else {
+        toast.success("Signed in successfully");
+        router.push("/dashboard");
+      }
+
       router.refresh();
     } catch (err) {
       console.error("Sign in error:", err);
@@ -76,6 +87,20 @@ export default function SignInPage() {
       toast.error("Something went wrong. Please try again.");
     }
   };
+
+  const searchParams = useSearchParams();
+  const hasShownToast = useRef(false);
+
+  useEffect(() => {
+    const message = searchParams.get("message");
+
+    if (message && !hasShownToast.current) {
+      hasShownToast.current = true;
+      toast.error(message, {
+        id: "auth-error",
+      });
+    }
+  }, [searchParams]);
 
   return (
     <AuthShell

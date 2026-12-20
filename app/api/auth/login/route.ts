@@ -40,6 +40,8 @@ export async function POST(req: NextRequest) {
         email: user.email,
         name: user.name,
         phone: user.phone,
+        image: user.image,
+        role: user.role,
       },
       process.env.JWT_SECRET!,
       { expiresIn: "7d" },
@@ -53,6 +55,8 @@ export async function POST(req: NextRequest) {
         email: user.email,
         name: user.name,
         phone: user.phone,
+        image: user.image,
+        role: user.role,
       },
     });
 

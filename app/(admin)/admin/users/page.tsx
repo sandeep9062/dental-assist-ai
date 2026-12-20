@@ -9,7 +9,7 @@ const UsersPage = () => {
     <>
       <PageHeader
         title="Users"
-        description="Everyone who has signed up, with their plan and activity."
+        description="Everyone who has signed up, with full profile and account details."
       />
       <UsersTable />
     </>

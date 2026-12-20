@@ -6,12 +6,13 @@ export interface AuthUser {
   email: string;
   name: string;
   phone?: string;
+  image?: string | null;
   role?: string;
 }
 
-export function getAuthUser(req: NextRequest): AuthUser | null {
+/** Verify a JWT token string and return the decoded user, or null if invalid. */
+export function verifyToken(token: string): AuthUser | null {
   try {
-    const token = req.cookies.get("token")?.value;
     const secret = process.env.JWT_SECRET;
 
     if (!token || !secret) {
@@ -33,9 +34,16 @@ export function getAuthUser(req: NextRequest): AuthUser | null {
       email: payload.email,
       name: typeof payload.name === "string" ? payload.name : "",
       phone: typeof payload.phone === "string" ? payload.phone : undefined,
+      image: payload.image ?? null,
       role: typeof payload.role === "string" ? payload.role : undefined,
     };
   } catch {
     return null;
   }
+}
+
+export function getAuthUser(req: NextRequest): AuthUser | null {
+  const token = req.cookies.get("token")?.value;
+  if (!token) return null;
+  return verifyToken(token);
 }

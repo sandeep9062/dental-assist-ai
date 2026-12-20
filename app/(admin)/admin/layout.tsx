@@ -1,8 +1,6 @@
 import React from "react";
 import AdminSidebar from "./_components/AdminSidebar";
 
-// TODO: protect /admin in your middleware and verify the user is an admin
-// on the SERVER (do not rely on hiding the link in the UI).
 export default function AdminLayout({
   children,
 }: {

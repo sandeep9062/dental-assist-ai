@@ -22,6 +22,8 @@ import {
   FileText,
   ExternalLink,
 } from "lucide-react";
+import AppHeader from "@/app/(routes)/dashboard/_components/AppHeader";
+import Footer from "@/components/Footer";
 
 const categories = [
   {
@@ -148,320 +150,305 @@ export default function HelpSupportPage() {
   });
 
   return (
-    <main className="min-h-screen bg-slate-50 text-slate-800">
-      {/* Header */}
-      <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-5 sm:px-8">
-          <Link href="/" className="flex items-center gap-2">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-600 text-white">
-              <Stethoscope size={22} />
+    <>
+      <AppHeader />
+      <main className="min-h-screen bg-slate-50 text-slate-800">
+        {/* Hero */}
+        <section className="bg-gradient-to-br from-[#F07832] to-[#F07832] px-5 py-16 text-center text-white sm:px-8">
+          <div className="mx-auto max-w-7xl">
+            <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-white/15">
+              <Headphones size={28} />
             </div>
-            <span className="text-xl font-bold tracking-tight text-slate-900">
-              PearlDesk
-            </span>
-          </Link>
 
-          <Link
-            href="/"
-            className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-4 py-2 text-sm font-medium transition hover:bg-slate-100"
-          >
-            <ArrowLeft size={16} />
-            Home
-          </Link>
-        </div>
-      </header>
+            <h1 className="text-3xl font-bold tracking-tight sm:text-5xl">
+              How can we help you?
+            </h1>
 
-      {/* Hero */}
-      <section className="bg-gradient-to-br from-blue-700 to-indigo-800 px-5 py-16 text-center text-white sm:px-8">
-        <div className="mx-auto max-w-3xl">
-          <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-white/15">
-            <Headphones size={28} />
-          </div>
+            <p className="mx-auto mt-4 max-w-xl text-sm leading-7 text-white sm:text-base">
+              Find answers to common questions, troubleshoot issues, or get in
+              touch with our support team.
+            </p>
 
-          <h1 className="text-3xl font-bold tracking-tight sm:text-5xl">
-            How can we help you?
-          </h1>
-
-          <p className="mx-auto mt-4 max-w-xl text-sm leading-7 text-blue-100 sm:text-base">
-            Find answers to common questions, troubleshoot issues, or get in
-            touch with our support team.
-          </p>
-
-          {/* Search */}
-          <div className="mx-auto mt-8 flex max-w-xl items-center gap-3 rounded-xl bg-white px-4 py-3 shadow-lg">
-            <Search className="shrink-0 text-slate-400" size={21} />
-            <input
-              type="search"
-              value={search}
-              onChange={(e) => {
-                setSearch(e.target.value);
-                setOpenFaq(null);
-              }}
-              placeholder="Search for help..."
-              className="w-full bg-transparent text-sm text-slate-800 outline-none placeholder:text-slate-400"
-            />
-          </div>
-        </div>
-      </section>
-
-      {/* Support Categories */}
-      <section className="mx-auto max-w-7xl px-5 py-12 sm:px-8">
-        <div className="mb-7">
-          <h2 className="text-2xl font-bold text-slate-900">Browse by topic</h2>
-          <p className="mt-2 text-sm text-slate-500">
-            Choose a category to find relevant answers.
-          </p>
-        </div>
-
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {categories.map((category) => {
-            const Icon = category.icon;
-
-            return (
-              <button
-                key={category.title}
-                onClick={() => {
-                  setActiveCategory(category.title);
+            {/* Search */}
+            <div className="mx-auto mt-8 flex max-w-xl items-center gap-3 rounded-xl bg-white px-4 py-3 shadow-lg">
+              <Search className="shrink-0 text-slate-400" size={21} />
+              <input
+                type="search"
+                value={search}
+                onChange={(e) => {
+                  setSearch(e.target.value);
                   setOpenFaq(null);
                 }}
-                className={`rounded-xl border bg-white p-5 text-left transition hover:-translate-y-1 hover:border-blue-300 hover:shadow-md ${
-                  activeCategory === category.title
-                    ? "border-blue-500 ring-2 ring-blue-100"
-                    : "border-slate-200"
-                }`}
-              >
-                <div
-                  className={`mb-4 flex h-11 w-11 items-center justify-center rounded-xl ${category.color}`}
-                >
-                  <Icon size={22} />
-                </div>
+                placeholder="Search for help..."
+                className="w-full bg-transparent text-sm text-slate-800 outline-none placeholder:text-slate-400"
+              />
+            </div>
+          </div>
+        </section>
 
-                <h3 className="font-semibold text-slate-900">
-                  {category.title}
-                </h3>
-
-                <p className="mt-2 text-sm leading-6 text-slate-500">
-                  {category.description}
-                </p>
-
-                <div className="mt-4 flex items-center gap-1 text-sm font-medium text-blue-600">
-                  Explore
-                  <ChevronRight size={16} />
-                </div>
-              </button>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* FAQs */}
-      <section className="mx-auto max-w-4xl px-5 pb-16 sm:px-8">
-        <div className="mb-7 flex flex-wrap items-center justify-between gap-4">
-          <div>
+        {/* Support Categories */}
+        <section className="mx-auto max-w-7xl px-5 py-12 sm:px-8">
+          <div className="mb-7">
             <h2 className="text-2xl font-bold text-slate-900">
-              Frequently Asked Questions
+              Browse by topic
             </h2>
             <p className="mt-2 text-sm text-slate-500">
-              Find quick answers to common questions.
+              Choose a category to find relevant answers.
             </p>
           </div>
 
-          <button
-            onClick={() => {
-              setActiveCategory("All");
-              setSearch("");
-              setOpenFaq(0);
-            }}
-            className="text-sm font-medium text-blue-600 hover:underline"
-          >
-            Clear filters
-          </button>
-        </div>
-
-        {/* Category filters */}
-        <div className="mb-6 flex flex-wrap gap-2">
-          {["All", ...categories.map((category) => category.title)].map(
-            (category) => (
-              <button
-                key={category}
-                onClick={() => {
-                  setActiveCategory(category);
-                  setOpenFaq(null);
-                }}
-                className={`rounded-full px-4 py-2 text-sm font-medium transition ${
-                  activeCategory === category
-                    ? "bg-blue-600 text-white"
-                    : "border border-slate-200 bg-white text-slate-600 hover:bg-slate-100"
-                }`}
-              >
-                {category}
-              </button>
-            ),
-          )}
-        </div>
-
-        <div className="space-y-3">
-          {filteredFaqs.length > 0 ? (
-            filteredFaqs.map((faq) => {
-              const originalIndex = faqs.indexOf(faq);
-              const isOpen = openFaq === originalIndex;
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {categories.map((category) => {
+              const Icon = category.icon;
 
               return (
-                <div
-                  key={faq.question}
-                  className="overflow-hidden rounded-xl border border-slate-200 bg-white"
+                <button
+                  key={category.title}
+                  onClick={() => {
+                    setActiveCategory(category.title);
+                    setOpenFaq(null);
+                  }}
+                  className={`rounded-xl border bg-white p-5 text-left transition hover:-translate-y-1 hover:border-blue-300 hover:shadow-md ${
+                    activeCategory === category.title
+                      ? "border-blue-500 ring-2 ring-blue-100"
+                      : "border-slate-200"
+                  }`}
                 >
-                  <button
-                    onClick={() => setOpenFaq(isOpen ? null : originalIndex)}
-                    className="flex w-full items-center justify-between gap-4 p-5 text-left"
-                    aria-expanded={isOpen}
+                  <div
+                    className={`mb-4 flex h-11 w-11 items-center justify-center rounded-xl ${category.color}`}
                   >
-                    <div>
-                      <span className="mb-2 block text-xs font-medium text-blue-600">
-                        {faq.category}
-                      </span>
-                      <span className="font-semibold text-slate-900">
-                        {faq.question}
-                      </span>
-                    </div>
+                    <Icon size={22} />
+                  </div>
 
-                    <ChevronDown
-                      size={20}
-                      className={`shrink-0 text-slate-400 transition-transform ${
-                        isOpen ? "rotate-180" : ""
-                      }`}
-                    />
-                  </button>
+                  <h3 className="font-semibold text-slate-900">
+                    {category.title}
+                  </h3>
 
-                  {isOpen && (
-                    <div className="border-t border-slate-100 px-5 py-4 text-sm leading-7 text-slate-600">
-                      {faq.answer}
-                    </div>
-                  )}
-                </div>
+                  <p className="mt-2 text-sm leading-6 text-slate-500">
+                    {category.description}
+                  </p>
+
+                  <div className="mt-4 flex items-center gap-1 text-sm font-medium text-blue-600">
+                    Explore
+                    <ChevronRight size={16} />
+                  </div>
+                </button>
               );
-            })
-          ) : (
-            <div className="rounded-xl border border-slate-200 bg-white px-5 py-12 text-center">
-              <HelpCircle size={35} className="mx-auto text-slate-300" />
-              <h3 className="mt-4 font-semibold text-slate-900">
-                No results found
-              </h3>
+            })}
+          </div>
+        </section>
+
+        {/* FAQs */}
+        <section className="mx-auto max-w-7xl px-5 pb-16 sm:px-8">
+          <div className="mb-7 flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h2 className="text-2xl font-bold text-slate-900">
+                Frequently Asked Questions
+              </h2>
               <p className="mt-2 text-sm text-slate-500">
-                Try another search term or choose a different category.
+                Find quick answers to common questions.
               </p>
             </div>
-          )}
-        </div>
-      </section>
 
-      {/* Contact Support */}
-      <section className="bg-white py-16">
-        <div className="mx-auto max-w-7xl px-5 sm:px-8">
-          <div className="mx-auto max-w-3xl text-center">
-            <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-50 text-blue-600">
-              <MessageCircle size={27} />
-            </div>
-
-            <h2 className="text-3xl font-bold text-slate-900">
-              Still need help?
-            </h2>
-
-            <p className="mt-3 text-sm leading-7 text-slate-500 sm:text-base">
-              Couldn't find the answer you were looking for? Our support team is
-              here to help you with technical issues, account questions, and
-              billing concerns.
-            </p>
-
-            <div className="mt-8 grid gap-4 text-left sm:grid-cols-2">
-              <div className="rounded-xl border border-slate-200 p-6">
-                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
-                  <Mail size={22} />
-                </div>
-
-                <h3 className="mt-4 font-semibold text-slate-900">
-                  Email Support
-                </h3>
-
-                <p className="mt-2 text-sm leading-6 text-slate-500">
-                  Send us your questions or describe the issue you're
-                  experiencing.
-                </p>
-
-                <a
-                  href="mailto:support@medassist.com?subject=PearlDesk%20Support%20Request"
-                  className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-blue-600 hover:underline"
-                >
-                  support@medassist.com
-                  <ExternalLink size={14} />
-                </a>
-              </div>
-
-              <div className="rounded-xl border border-slate-200 p-6">
-                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
-                  <Clock size={22} />
-                </div>
-
-                <h3 className="mt-4 font-semibold text-slate-900">
-                  Support Availability
-                </h3>
-
-                <p className="mt-2 text-sm leading-6 text-slate-500">
-                  Contact us by email. Our team will respond as soon as possible
-                  during support hours.
-                </p>
-
-                <p className="mt-4 text-sm font-semibold text-emerald-600">
-                  Email support available
-                </p>
-              </div>
-            </div>
-
-            <a
-              href="mailto:support@medassist.com?subject=PearlDesk%20Support%20Request"
-              className="mt-8 inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-7 py-3.5 text-sm font-semibold text-white shadow-lg shadow-blue-600/20 transition hover:bg-blue-700"
+            <button
+              onClick={() => {
+                setActiveCategory("All");
+                setSearch("");
+                setOpenFaq(0);
+              }}
+              className="text-sm font-medium text-blue-600 hover:underline"
             >
-              <Send size={17} />
-              Contact Support
-            </a>
+              Clear filters
+            </button>
           </div>
-        </div>
-      </section>
 
-      {/* Dental Emergency Notice */}
-      <section className="mx-auto max-w-7xl px-5 py-8 sm:px-8">
-        <div className="flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 p-5">
-          <AlertCircle className="mt-0.5 shrink-0 text-red-600" size={22} />
-          <div>
-            <h3 className="font-semibold text-red-900">Dental Emergency?</h3>
-            <p className="mt-1 text-sm leading-6 text-red-800">
-              PearlDesk is not an emergency dental service. If you are
-              experiencing a dental emergency, contact your local emergency
-              services or visit the nearest emergency department immediately. Do
-              not wait for an AI response.
-            </p>
+          {/* Category filters */}
+          <div className="mb-6 flex flex-wrap gap-2">
+            {["All", ...categories.map((category) => category.title)].map(
+              (category) => (
+                <button
+                  key={category}
+                  onClick={() => {
+                    setActiveCategory(category);
+                    setOpenFaq(null);
+                  }}
+                  className={`rounded-full px-4 py-2 text-sm font-medium transition ${
+                    activeCategory === category
+                      ? "bg-blue-600 text-white"
+                      : "border border-slate-200 bg-white text-slate-600 hover:bg-slate-100"
+                  }`}
+                >
+                  {category}
+                </button>
+              ),
+            )}
           </div>
-        </div>
-      </section>
 
-      {/* Footer */}
-      <footer className="border-t border-slate-200 bg-white px-5 py-7">
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 text-sm text-slate-500 sm:flex-row">
-          <p>© {new Date().getFullYear()} PearlDesk. All rights reserved.</p>
+          <div className="space-y-3">
+            {filteredFaqs.length > 0 ? (
+              filteredFaqs.map((faq) => {
+                const originalIndex = faqs.indexOf(faq);
+                const isOpen = openFaq === originalIndex;
 
-          <div className="flex flex-wrap justify-center gap-6">
-            <Link href="/terms" className="hover:text-blue-600">
-              Terms & Conditions
-            </Link>
-            <Link href="/privacy" className="hover:text-blue-600">
-              Privacy Policy
-            </Link>
-            <Link href="/help" className="font-medium text-blue-600">
-              Help & Support
-            </Link>
+                return (
+                  <div
+                    key={faq.question}
+                    className="overflow-hidden rounded-xl border border-slate-200 bg-white"
+                  >
+                    <button
+                      onClick={() => setOpenFaq(isOpen ? null : originalIndex)}
+                      className="flex w-full items-center justify-between gap-4 p-5 text-left"
+                      aria-expanded={isOpen}
+                    >
+                      <div>
+                        <span className="mb-2 block text-xs font-medium text-blue-600">
+                          {faq.category}
+                        </span>
+                        <span className="font-semibold text-slate-900">
+                          {faq.question}
+                        </span>
+                      </div>
+
+                      <ChevronDown
+                        size={20}
+                        className={`shrink-0 text-slate-400 transition-transform ${
+                          isOpen ? "rotate-180" : ""
+                        }`}
+                      />
+                    </button>
+
+                    {isOpen && (
+                      <div className="border-t border-slate-100 px-5 py-4 text-sm leading-7 text-slate-600">
+                        {faq.answer}
+                      </div>
+                    )}
+                  </div>
+                );
+              })
+            ) : (
+              <div className="rounded-xl border border-slate-200 bg-white px-5 py-12 text-center">
+                <HelpCircle size={35} className="mx-auto text-slate-300" />
+                <h3 className="mt-4 font-semibold text-slate-900">
+                  No results found
+                </h3>
+                <p className="mt-2 text-sm text-slate-500">
+                  Try another search term or choose a different category.
+                </p>
+              </div>
+            )}
           </div>
-        </div>
-      </footer>
-    </main>
+        </section>
+
+        {/* Contact Support */}
+        <section className="bg-white py-16">
+          <div className="mx-auto max-w-7xl px-5 sm:px-8">
+            <div className="mx-auto max-w-7xl text-center">
+              <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-50 text-blue-600">
+                <MessageCircle size={27} />
+              </div>
+
+              <h2 className="text-3xl font-bold text-slate-900">
+                Still need help?
+              </h2>
+
+              <p className="mt-3 text-sm leading-7 text-slate-500 sm:text-base">
+                Couldn't find the answer you were looking for? Our support team
+                is here to help you with technical issues, account questions,
+                and billing concerns.
+              </p>
+
+              <div className="mt-8 grid gap-4 text-left sm:grid-cols-2">
+                <div className="rounded-xl border border-slate-200 p-6">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
+                    <Mail size={22} />
+                  </div>
+
+                  <h3 className="mt-4 font-semibold text-slate-900">
+                    Email Support
+                  </h3>
+
+                  <p className="mt-2 text-sm leading-6 text-slate-500">
+                    Send us your questions or describe the issue you're
+                    experiencing.
+                  </p>
+
+                  <a
+                    href="mailto:support@medassist.com?subject=PearlDesk%20Support%20Request"
+                    className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-blue-600 hover:underline"
+                  >
+                    support@medassist.com
+                    <ExternalLink size={14} />
+                  </a>
+                </div>
+
+                <div className="rounded-xl border border-slate-200 p-6">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
+                    <Clock size={22} />
+                  </div>
+
+                  <h3 className="mt-4 font-semibold text-slate-900">
+                    Support Availability
+                  </h3>
+
+                  <p className="mt-2 text-sm leading-6 text-slate-500">
+                    Contact us by email. Our team will respond as soon as
+                    possible during support hours.
+                  </p>
+
+                  <p className="mt-4 text-sm font-semibold text-emerald-600">
+                    Email support available
+                  </p>
+                </div>
+              </div>
+
+              <a
+                href="mailto:support@medassist.com?subject=PearlDesk%20Support%20Request"
+                className="mt-8 inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-7 py-3.5 text-sm font-semibold text-white shadow-lg shadow-blue-600/20 transition hover:bg-blue-700"
+              >
+                <Send size={17} />
+                Contact Support
+              </a>
+            </div>
+          </div>
+        </section>
+
+        {/* Dental Emergency Notice */}
+        <section className="mx-auto max-w-7xl px-5 py-8 sm:px-8">
+          <div className="flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 p-5">
+            <AlertCircle className="mt-0.5 shrink-0 text-red-600" size={22} />
+            <div>
+              <h3 className="font-semibold text-red-900">Dental Emergency?</h3>
+              <p className="mt-1 text-sm leading-6 text-red-800">
+                PearlDesk is not an emergency dental service. If you are
+                experiencing a dental emergency, contact your local emergency
+                services or visit the nearest emergency department immediately.
+                Do not wait for an AI response.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        {/* Footer */}
+        <footer className="border-t border-slate-200 bg-white px-5 py-7">
+          <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 text-sm text-slate-500 sm:flex-row">
+            <p>© {new Date().getFullYear()} PearlDesk. All rights reserved.</p>
+
+            <div className="flex flex-wrap justify-center gap-6">
+              <Link href="/terms" className="hover:text-blue-600">
+                Terms & Conditions
+              </Link>
+              <Link href="/privacy" className="hover:text-blue-600">
+                Privacy Policy
+              </Link>
+              <Link href="/help" className="font-medium text-blue-600">
+                Help & Support
+              </Link>
+            </div>
+          </div>
+        </footer>
+      </main>
+
+      <Footer />
+    </>
   );
 }

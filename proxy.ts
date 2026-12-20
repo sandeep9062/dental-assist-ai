@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import jwt from "jsonwebtoken";
-
+import { getAuthUser } from "@/lib/auth";
+import { toast } from "sonner";
 const PUBLIC_ROUTES = [
   "/",
   "/sign-in",
@@ -13,9 +13,14 @@ const PUBLIC_ROUTES = [
   "/for-clinics",
 ];
 
-function redirectToLogin(req: NextRequest) {
+function redirectToLogin(req: NextRequest, message?: string) {
   const loginUrl = new URL("/sign-in", req.url);
+
   loginUrl.searchParams.set("callbackUrl", req.nextUrl.pathname);
+
+  if (message) {
+    loginUrl.searchParams.set("message", message);
+  }
 
   return NextResponse.redirect(loginUrl);
 }
@@ -31,7 +36,7 @@ export function proxy(req: NextRequest) {
   const token = req.cookies.get("token")?.value;
 
   if (!token) {
-    return redirectToLogin(req);
+    return redirectToLogin(req, "Please log in to access this page.");
   }
 
   try {
@@ -41,7 +46,27 @@ export function proxy(req: NextRequest) {
       throw new Error("JWT_SECRET is missing");
     }
 
-    jwt.verify(token, secret);
+    const authUser = getAuthUser(req);
+
+    // console.log("Authenticated user:", authUser);
+
+    if (!authUser) {
+      return redirectToLogin(req, "Please login to access this page.");
+    }
+
+    if (pathname.startsWith("/clinic") && authUser.role !== "clinic_staff") {
+      return redirectToLogin(
+        req,
+        "You do not have permission to access this page.",
+      );
+    }
+
+    if (pathname.startsWith("/admin") && authUser.role !== "admin") {
+      return redirectToLogin(
+        req,
+        "You do not have permission to access this page.",
+      );
+    }
 
     return NextResponse.next();
   } catch {
