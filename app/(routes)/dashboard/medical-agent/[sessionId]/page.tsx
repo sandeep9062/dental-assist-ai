@@ -539,17 +539,11 @@ const MedicalVoiceAgent = () => {
               )}
             </div>
 
-            {/* Manual fallback, in case the patient wants the chart first */}
-            {callStarted && !teeth.chartOpen && (
-              <div className="text-center">
-                <button
-                  type="button"
-                  onClick={() => teeth.setChartOpen(true)}
-                  className="text-sm font-medium text-blue-600 underline-offset-4 hover:underline"
-                >
-                  Open tooth chart
-                </button>
-              </div>
+            {/* Teeth the agent has recorded so far (shown while the chart is closed) */}
+            {!teeth.chartOpen && Object.keys(teeth.selection).length > 0 && (
+              <p className="rounded-xl border border-blue-500/20 bg-blue-500/5 px-4 py-3 text-center text-sm text-slate-600 dark:text-slate-300">
+                <span className="font-semibold">Noted:</span> {teeth.summary}
+              </p>
             )}
 
             {/* Tooth chart: opened by the agent when the patient reports tooth pain */}
@@ -558,13 +552,24 @@ const MedicalVoiceAgent = () => {
                 ref={chartRef}
                 className="rounded-2xl border border-blue-500/30 bg-blue-500/5 p-4 pt-6 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-2 dark:border-blue-500/30"
               >
-                <div className="mb-4 text-center">
+                <div className="relative mb-4 text-center">
                   <h2 className="text-lg font-bold tracking-tight text-slate-700 dark:text-slate-200">
                     Tap the tooth that bothers you
                   </h2>
                   <p className="text-sm text-neutral-500">
                     The doctor will see your choice and continue from there.
                   </p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      teeth.setChartOpen(false);
+                      teeth.setActiveTooth(null);
+                    }}
+                    aria-label="Close tooth chart"
+                    className="absolute -top-2 right-0 rounded-full p-1.5 text-neutral-400 hover:bg-neutral-100 hover:text-neutral-700 dark:hover:bg-neutral-800"
+                  >
+                    ✕
+                  </button>
                 </div>
                 <ToothSelector
                   value={teeth.selection}

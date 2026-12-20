@@ -42,7 +42,7 @@ export const TOOTH_TOOLS = [
     function: {
       name: "show_tooth_chart",
       description:
-        "Open the tooth chart on the patient's screen so they can tap the tooth that hurts. Call this when the patient says they have tooth or mouth pain but has not clearly said which tooth. After calling it, ask them to tap the tooth and wait.",
+        "Open the tooth chart so the patient can tap the tooth that hurts. Call it ONLY when the patient has a problem with a specific tooth and you do not yet know which one. Do not call it if they already named the tooth, if the chart is already open, for gum, jaw or general mouth questions, or just to look at the chart. After calling it, ask them to tap the tooth and wait.",
       parameters: {
         type: "object",
         properties: { dentition: locator.dentition },
@@ -56,7 +56,7 @@ export const TOOTH_TOOLS = [
     function: {
       name: "select_tooth",
       description:
-        "Show a tooth on the patient's chart and optionally mark the problems they described. Call it every time the patient mentions a specific tooth or area.",
+        "Record a tooth and the problems the patient described for it. Does NOT open the chart (the chart closes by itself after a tooth is recorded). Call it once you know which tooth and what the problem is.",
       parameters: {
         type: "object",
         properties: {
@@ -70,6 +70,16 @@ export const TOOTH_TOOLS = [
         },
         required: [],
       },
+    },
+  },
+  {
+    type: "function",
+    async: true,
+    function: {
+      name: "hide_tooth_chart",
+      description:
+        "Close the tooth chart. Use it when the patient has picked the tooth and you are done with the chart.",
+      parameters: { type: "object", properties: {}, required: [] },
     },
   },
   {
@@ -100,18 +110,27 @@ export const TOOTH_TOOLS = [
 /** Add this to your assistant's system prompt. */
 export const TOOTH_AGENT_PROMPT = `
 # Tooth chart
-The patient has a tooth chart on their screen. It is hidden until you open it.
+The patient has a tooth chart on their screen. It is hidden by default. Open it only when you need the patient to point at a tooth.
+
+Open it (show_tooth_chart) ONLY when ALL of these are true:
+- the patient reports pain or a problem with a specific tooth, and
+- you do not yet know which tooth, and
+- the chart is not already open.
+
+Do NOT open it:
+- when the patient already named the tooth clearly ("upper left back tooth"). Just call select_tooth.
+- for gum, jaw, bad breath, dry mouth or other general questions.
+- to "show" the chart, or after you already have the tooth.
 
 Flow:
-1. When the patient says they have pain or a problem with their teeth but has not clearly said which tooth, call show_tooth_chart. Then say ONE short sentence, for example: "I've opened a tooth chart on your screen. Please tap the tooth that's bothering you." After that, stop talking and wait.
-2. When a message starting with [UI] says the patient tapped a tooth, tell them which one in plain words ("You selected your upper left first molar."). Then continue the conversation normally: ask how long it has hurt, what the pain feels like, what triggers it. Do not ask them to select it again.
-3. Once you know the problem, call select_tooth with that tooth (use the fdi number from the [UI] message) and the matching problems, so it is recorded.
-4. If the patient names the tooth clearly by voice, skip step 1 and call select_tooth directly. That also opens the chart.
-5. If more than one tooth is involved, repeat from step 1 or 3 for each.
+1. Call show_tooth_chart, then say ONE short sentence: "I've opened a tooth chart on your screen. Please tap the tooth that's bothering you." Then stop talking and wait.
+2. When a message starting with [UI] says the patient tapped a tooth, say which one in plain words ("You selected your upper left first molar."). Continue normally: how long it has hurt, what the pain feels like, what triggers it. Do not ask them to select it again.
+3. Once you know the problem, call select_tooth with that tooth (use the fdi number from the [UI] message) and the matching problems. The chart then closes by itself. If it is still open when you are done, call hide_tooth_chart.
+4. If more than one tooth is involved, repeat for each.
 
 Rules:
 - "Right" and "left" always mean the PATIENT's right and left.
-- If you cannot tell which tooth they mean, ask one short question or open the chart.
+- If you cannot tell which tooth they mean, ask one short question first. Open the chart only if that does not help.
 - Messages starting with [UI] are what actually happened on screen. Trust them over your own assumptions. If a tool call failed, say so and ask again.
 - Never diagnose. You only collect symptoms and help book care.
 `.trim();

@@ -81,6 +81,7 @@ export function useToothAgent() {
   const selectionRef = useRef(selection);
   const dentitionRef = useRef(dentition);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const setSelection = useCallback((next: ToothSelection) => {
     selectionRef.current = next;
@@ -101,9 +102,19 @@ export function useToothAgent() {
   useEffect(
     () => () => {
       if (timer.current) clearTimeout(timer.current);
+      if (closeTimer.current) clearTimeout(closeTimer.current);
     },
     [],
   );
+
+  /** Close the chart shortly after a tooth is recorded (time to see it). */
+  const scheduleClose = useCallback(() => {
+    if (closeTimer.current) clearTimeout(closeTimer.current);
+    closeTimer.current = setTimeout(() => {
+      setChartOpen(false);
+      setActiveTooth(null);
+    }, 2500);
+  }, []);
 
   /**
    * Run one agent tool call against the UI.
@@ -117,6 +128,7 @@ export function useToothAgent() {
           if (args.dentition === "kid" || args.dentition === "adult") {
             changeDentition(args.dentition);
           }
+          if (closeTimer.current) clearTimeout(closeTimer.current);
           setChartOpen(true);
           return "The tooth chart is now visible on the patient's screen. Ask them to tap the tooth that hurts, then wait for their tap.";
         }
@@ -125,9 +137,10 @@ export function useToothAgent() {
           const { tooth, error } = locate(args, dentitionRef.current);
           if (!tooth) return `Could not select tooth: ${error}.`;
 
-          setChartOpen(true);
+          // Recording a tooth never opens the chart by itself. Only
+          // show_tooth_chart does that, when the agent needs the patient
+          // to point at a tooth.
           changeDentition(tooth.dentition);
-          setActiveTooth(tooth.id);
           flash([tooth.id]);
 
           const raw = Array.isArray(args.problems) ? args.problems : [];
@@ -143,6 +156,10 @@ export function useToothAgent() {
             );
             next = { ...next, [tooth.id]: merged };
             setSelection(next);
+            // Tooth recorded: the chart has done its job, so tidy it away.
+            scheduleClose();
+          } else {
+            setActiveTooth(tooth.id);
           }
 
           return (
@@ -167,11 +184,17 @@ export function useToothAgent() {
           return `Cleared tooth ${tooth.id} (${tooth.name}). Current selection: ${summarizeSelection(next)}.`;
         }
 
+        case "hide_tooth_chart": {
+          if (closeTimer.current) clearTimeout(closeTimer.current);
+          setChartOpen(false);
+          setActiveTooth(null);
+          return "The tooth chart is now hidden.";
+        }
+
         case "set_dentition": {
           const d = args.dentition === "kid" ? "kid" : "adult";
           changeDentition(d);
           setActiveTooth(null);
-          setChartOpen(true);
           return `Chart switched to ${d === "kid" ? "baby" : "adult"} teeth.`;
         }
 
@@ -179,7 +202,7 @@ export function useToothAgent() {
           return null;
       }
     },
-    [changeDentition, flash, setSelection],
+    [changeDentition, flash, scheduleClose, setSelection],
   );
 
   return {
