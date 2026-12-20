@@ -12,6 +12,7 @@ export type UserDetails = {
   email: string;
   role: "admin" | "clinic_staff" | "user";
   credits: number;
+  image?: string | null;
 };
 
 const Provider = ({ children }: { children: React.ReactNode }) => {

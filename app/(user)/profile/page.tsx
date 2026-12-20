@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useContext, useEffect, useState } from "react";
 import Link from "next/link";
 import {
   AlertCircle,
@@ -25,6 +25,7 @@ import "react-phone-number-input/style.css";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import AppHeader from "@/app/(routes)/dashboard/_components/AppHeader";
+import { UserDetailContext } from "@/context/UserDetailContext";
 
 interface User {
   id?: number;
@@ -74,6 +75,8 @@ export default function UserProfilePage() {
   const [nameDraft, setNameDraft] = useState("");
   const [phoneDraft, setPhoneDraft] = useState<string | undefined>(undefined);
   const [formError, setFormError] = useState("");
+
+  const { setUserDetail } = useContext(UserDetailContext);
 
   const fetchProfile = useCallback(async () => {
     try {
@@ -180,13 +183,18 @@ export default function UserProfilePage() {
       }
 
       setUser((prev) => (prev ? { ...prev, image: data.imageUrl } : prev));
+      // Sync the new image into the global user detail so the navbar
+      // profile menu avatar updates without a page refresh.
+      setUserDetail?.((prev: any) =>
+        prev ? { ...prev, image: data.imageUrl } : prev,
+      );
       toast.success("Profile image updated");
     } catch (err) {
       console.error("Profile image upload error:", err);
-      setFormError(
-        err instanceof Error ? err.message : "Unable to upload profile image.",
-      );
-      toast.error("Profile image upload failed");
+      const message =
+        err instanceof Error ? err.message : "Unable to upload profile image.";
+      setFormError(message);
+      toast.error(message);
     } finally {
       setUploadingImage(false);
     }

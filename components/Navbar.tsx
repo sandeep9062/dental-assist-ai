@@ -43,7 +43,7 @@ const Navbar = () => {
             <ProfileMenu
               name={userDetail.name}
               email={userDetail.email}
-              imageUrl={userDetail.imageUrl}
+              imageUrl={userDetail.image}
               onSignOut={signOut}
             />
           </>
