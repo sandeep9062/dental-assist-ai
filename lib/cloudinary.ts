@@ -58,7 +58,11 @@ function uploadBuffer(buffer: Buffer, publicId: string): Promise<string> {
 }
 
 /** Upload a user profile image (replaces the previous one for that user). */
-export function uploadImageBuffer(buffer: Buffer, userId: number) {
+export function uploadImageBuffer(
+  buffer: Buffer,
+  userId: number,
+  _filename?: string, // kept so existing callers (users/me/image) still compile
+) {
   return uploadBuffer(buffer, profileImagePublicId(userId));
 }
 
