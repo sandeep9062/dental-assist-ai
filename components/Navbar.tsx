@@ -22,7 +22,7 @@ const Navbar = () => {
         className="flex items-center gap-2.5 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F07832] focus-visible:ring-offset-2"
       >
         <div className="size-8 rounded-full bg-gradient-to-br from-white via-[#F07832]/10 to-[#F07832] shadow-sm ring-1 ring-[#F07832]/30" />
-        {/* span, not h1: the page already has one h1 */}
+
         <span className="text-lg font-bold tracking-tight text-slate-700 md:text-xl dark:text-slate-200">
           Pearl<span className="text-[#F07832]">Desk</span>
         </span>
