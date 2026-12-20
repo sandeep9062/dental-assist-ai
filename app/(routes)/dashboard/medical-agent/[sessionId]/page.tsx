@@ -10,6 +10,10 @@ import Image from "next/image";
 import Vapi from "@vapi-ai/web";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
+import { ToothSelector } from "@/components/ToothSelector";
+import { useToothAgent } from "@/hooks/useToothAgent";
+import { useVapiToothBridge, type VapiLike } from "@/hooks/useVapiToothBridge";
+import { TOOTH_AGENT_PROMPT, TOOTH_TOOLS } from "@/lib/vapi-tooth-tools";
 
 type SessionDetails = {
   id: number;
@@ -49,7 +53,18 @@ const MedicalVoiceAgent = () => {
 
   // A ref (not state) so the unmount cleanup always sees the live instance
   const vapiRef = useRef<any>(null);
+  // Same instance as state, so the tooth bridge can subscribe to it
+  const [vapiClient, setVapiClient] = useState<VapiLike | null>(null);
   const transcriptEndRef = useRef<HTMLDivElement | null>(null);
+
+  // Tooth chart: state + the two-way link with the voice agent
+  const teeth = useToothAgent();
+  const {
+    handleChange: handleTeethChange,
+    handleActiveToothChange,
+    sendContext,
+  } = useVapiToothBridge(vapiClient, teeth);
+  const chartRef = useRef<HTMLDivElement | null>(null);
 
   const router = useRouter();
   const { sessionId } = useParams();
@@ -66,6 +81,7 @@ const MedicalVoiceAgent = () => {
       }
       vapiRef.current = null;
     }
+    setVapiClient(null);
     setCallStarted(false);
     setConnecting(false);
     setMuted(false);
@@ -115,6 +131,7 @@ const MedicalVoiceAgent = () => {
 
     const vapi = new Vapi(apiKey);
     vapiRef.current = vapi;
+    setVapiClient(vapi as unknown as VapiLike);
     setConnecting(true);
     setSeconds(0);
 
@@ -147,7 +164,9 @@ const MedicalVoiceAgent = () => {
       // Extract a user-friendly message from the Vapi error payload
       let errorMessage = "Call error occurred.";
       try {
-        const e = err as { error?: { message?: string; statusCode?: number; error?: string } };
+        const e = err as {
+          error?: { message?: string; statusCode?: number; error?: string };
+        };
         const msg = e.error?.message || e.error?.error;
         if (msg) {
           errorMessage = String(msg);
@@ -162,9 +181,16 @@ const MedicalVoiceAgent = () => {
         errorMessage.toLowerCase().includes("purchase more credits") ||
         errorMessage.toLowerCase().includes("upgrade your plan")
       ) {
-        toast.error("Vapi wallet balance is 0. Please purchase more credits or upgrade your plan to start calls.");
-      } else if (errorMessage.toLowerCase().includes("bad request") || errorMessage.toLowerCase().includes("400")) {
-        toast.error("Vapi request failed. Please check your configuration and try again.");
+        toast.error(
+          "Vapi wallet balance is 0. Please purchase more credits or upgrade your plan to start calls.",
+        );
+      } else if (
+        errorMessage.toLowerCase().includes("bad request") ||
+        errorMessage.toLowerCase().includes("400")
+      ) {
+        toast.error(
+          "Vapi request failed. Please check your configuration and try again.",
+        );
       } else {
         toast.error(errorMessage);
       }
@@ -176,17 +202,30 @@ const MedicalVoiceAgent = () => {
       vapi.start({
         name: "Medical Doctor Voice Agent",
         firstMessage: `Hi! I'm Dr. ${selectedDoctor.name}. How can I assist you today?`,
+        // IMPORTANT: this list decides which messages reach the browser.
+        // "transcript" keeps your live transcript working, "tool-calls" lets
+        // the agent control the tooth chart.
+        clientMessages: ["transcript", "tool-calls"],
         transcriber: { provider: "assembly-ai", language: "en" },
         voice: { provider: "playht", voiceId: selectedDoctor.voiceId },
         model: {
           provider: "openai",
           model: "gpt-4",
-          messages: [{ role: "system", content: selectedDoctor.agentPrompt }],
+          messages: [
+            {
+              role: "system",
+              content: `${selectedDoctor.agentPrompt}\n\n${TOOTH_AGENT_PROMPT}`,
+            },
+          ],
+          tools: TOOTH_TOOLS as never,
         },
-      });
+      } as never);
     } catch (error: any) {
       console.error("Vapi start error:", error);
-      const msg = error?.message || error?.error?.message || "Failed to start the voice agent.";
+      const msg =
+        error?.message ||
+        error?.error?.message ||
+        "Failed to start the voice agent.";
       toast.error(String(msg));
       cleanupVapi();
     }
@@ -210,6 +249,9 @@ const MedicalVoiceAgent = () => {
         messages,
         sessionDetail,
         sessionId,
+        // { "26": ["toothache", ...] } keyed by FDI tooth number
+        teethProblems: teeth.selection,
+        teethSummary: teeth.summary,
       });
       return response.data;
     } catch (error) {
@@ -239,6 +281,25 @@ const MedicalVoiceAgent = () => {
     return () => cleanupVapi();
   }, [fetchSessionDetails, cleanupVapi]);
 
+  // If the patient marked teeth before the call, tell the agent once it connects
+  useEffect(() => {
+    if (callStarted && Object.keys(teeth.selection).length > 0) {
+      sendContext(
+        `[UI] Before the call the patient already marked: ${teeth.summary}.`,
+        false,
+      );
+    }
+    // Only when the call starts, not on every tap
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [callStarted]);
+
+  // When the agent opens the chart, bring it into view
+  useEffect(() => {
+    if (teeth.chartOpen) {
+      chartRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  }, [teeth.chartOpen]);
+
   // Call timer
   useEffect(() => {
     if (!callStarted) return;
@@ -263,7 +324,7 @@ const MedicalVoiceAgent = () => {
       : "Not connected";
 
   return (
-    <div className="relative mx-auto mt-6 w-full max-w-xl overflow-hidden rounded-2xl border border-neutral-200 bg-white/60 p-5 shadow-xl shadow-neutral-900/5 backdrop-blur-sm md:mt-10 md:p-7 dark:border-neutral-800 dark:bg-neutral-900/60 dark:shadow-black/30">
+    <div className="relative mx-auto mt-6 w-full max-w-2xl overflow-hidden rounded-2xl border border-neutral-200 bg-white/60 p-5 shadow-xl shadow-neutral-900/5 backdrop-blur-sm md:mt-10 md:p-7 dark:border-neutral-800 dark:bg-neutral-900/60 dark:shadow-black/30">
       {/* Accent line + glow, same as the rest of the app */}
       <div
         aria-hidden
@@ -477,6 +538,47 @@ const MedicalVoiceAgent = () => {
                 </Button>
               )}
             </div>
+
+            {/* Manual fallback, in case the patient wants the chart first */}
+            {callStarted && !teeth.chartOpen && (
+              <div className="text-center">
+                <button
+                  type="button"
+                  onClick={() => teeth.setChartOpen(true)}
+                  className="text-sm font-medium text-blue-600 underline-offset-4 hover:underline"
+                >
+                  Open tooth chart
+                </button>
+              </div>
+            )}
+
+            {/* Tooth chart: opened by the agent when the patient reports tooth pain */}
+            {teeth.chartOpen && (
+              <div
+                ref={chartRef}
+                className="rounded-2xl border border-blue-500/30 bg-blue-500/5 p-4 pt-6 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-2 dark:border-blue-500/30"
+              >
+                <div className="mb-4 text-center">
+                  <h2 className="text-lg font-bold tracking-tight text-slate-700 dark:text-slate-200">
+                    Tap the tooth that bothers you
+                  </h2>
+                  <p className="text-sm text-neutral-500">
+                    The doctor will see your choice and continue from there.
+                  </p>
+                </div>
+                <ToothSelector
+                  value={teeth.selection}
+                  onChange={handleTeethChange}
+                  dentition={teeth.dentition}
+                  onDentitionChange={teeth.setDentition}
+                  numbering={teeth.numbering}
+                  onNumberingChange={teeth.setNumbering}
+                  activeTooth={teeth.activeTooth}
+                  onActiveToothChange={handleActiveToothChange}
+                  highlight={teeth.highlight}
+                />
+              </div>
+            )}
           </>
         ) : (
           <div className="py-16 text-center text-sm text-neutral-500">
