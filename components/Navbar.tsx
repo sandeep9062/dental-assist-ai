@@ -40,6 +40,7 @@ const Navbar = () => {
             >
               <Link href="/dashboard">Dashboard</Link>
             </Button>
+
             <ProfileMenu
               name={userDetail.name}
               email={userDetail.email}
