@@ -140,9 +140,11 @@ const MedicalVoiceAgent = () => {
       setConnecting(false);
       setCallStarted(true);
     });
+
     vapi.on("call-end", () => {
       cleanupVapi();
     });
+
     vapi.on("message", (message: any) => {
       if (message.type === "transcript") {
         const { role, transcriptType, transcript } = message;
@@ -156,8 +158,10 @@ const MedicalVoiceAgent = () => {
         }
       }
     });
+
     vapi.on("speech-start", () => setCurrentRole("assistant"));
     vapi.on("speech-end", () => setCurrentRole("user"));
+
     vapi.on("error", (err: unknown) => {
       console.error("Vapi runtime error:", err);
 
