@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import {
   AlertCircle,
+  Camera,
   Check,
   ChevronRight,
   Clock,
@@ -30,6 +31,7 @@ interface User {
   name?: string;
   email?: string;
   phone?: string;
+  image?: string | null;
   credits?: number;
 }
 
@@ -68,6 +70,7 @@ export default function UserProfilePage() {
   // Edit mode
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [uploadingImage, setUploadingImage] = useState(false);
   const [nameDraft, setNameDraft] = useState("");
   const [phoneDraft, setPhoneDraft] = useState<string | undefined>(undefined);
   const [formError, setFormError] = useState("");
@@ -151,6 +154,41 @@ export default function UserProfilePage() {
       setFormError("We could not save your changes. Please try again.");
     } finally {
       setSaving(false);
+    }
+  };
+
+  const uploadImage = async (file: File) => {
+    if (!user || !user.id) return;
+
+    setUploadingImage(true);
+    setFormError("");
+
+    try {
+      const formData = new FormData();
+      formData.append("image", file);
+
+      const response = await fetch("/api/users/me/image", {
+        method: "PATCH",
+        credentials: "include",
+        body: formData,
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || "Failed to upload profile image.");
+      }
+
+      setUser((prev) => (prev ? { ...prev, image: data.imageUrl } : prev));
+      toast.success("Profile image updated");
+    } catch (err) {
+      console.error("Profile image upload error:", err);
+      setFormError(
+        err instanceof Error ? err.message : "Unable to upload profile image.",
+      );
+      toast.error("Profile image upload failed");
+    } finally {
+      setUploadingImage(false);
     }
   };
 
@@ -255,11 +293,49 @@ export default function UserProfilePage() {
                 className="pointer-events-none absolute left-1/2 top-0 h-32 w-56 -translate-x-1/2 rounded-full bg-blue-500/10 blur-3xl"
               />
 
-              <div
-                aria-hidden
-                className="relative mx-auto flex size-24 items-center justify-center rounded-full bg-gradient-to-br from-blue-400 to-blue-600 text-3xl font-bold text-white shadow-md ring-4 ring-white dark:ring-neutral-950"
-              >
-                {initials}
+              {/* Profile image avatar (falls back to initials) */}
+              <div className="relative mx-auto">
+                {user.image ? (
+                  <img
+                    src={user.image}
+                    alt="Profile photo"
+                    className="size-24 rounded-full object-cover shadow-md ring-4 ring-white dark:ring-neutral-950"
+                  />
+                ) : (
+                  <div
+                    aria-hidden
+                    className="flex size-24 items-center justify-center rounded-full bg-gradient-to-br from-blue-400 to-blue-600 text-3xl font-bold text-white shadow-md ring-4 ring-white dark:ring-neutral-950"
+                  >
+                    {initials}
+                  </div>
+                )}
+
+                {/* Change photo button */}
+                <label
+                  htmlFor="profile-image-input"
+                  className={`absolute bottom-0 right-0 flex items-center justify-center size-7 rounded-full ${
+                    user.image
+                      ? "bg-white ring-2 ring-white shadow-sm"
+                      : "bg-blue-600 text-white"
+                  } transition hover:scale-105`}
+                  aria-label={user.image ? "Change profile photo" : "Upload profile photo"}
+                >
+                  <input
+                    id="profile-image-input"
+                    type="file"
+                    accept="image/jpeg,image/jpg,image/png,image/webp"
+                    hidden
+                    onChange={(e) => {
+                      const selectedFile = e.target.files?.[0];
+                      if (selectedFile) uploadImage(selectedFile);
+                    }}
+                  />
+                  {uploadingImage ? (
+                    <Loader2 className="size-4 animate-spin" aria-hidden />
+                  ) : (
+                    <Camera className="size-3.5" aria-hidden />
+                  )}
+                </label>
               </div>
 
               <h2 className="relative mt-4 text-lg font-bold tracking-tight text-slate-700 dark:text-slate-200">

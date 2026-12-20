@@ -18,6 +18,7 @@ export async function GET(req: NextRequest) {
         name: usersTable.name,
         email: usersTable.email,
         phone: usersTable.phone,
+        image: usersTable.image,
         credits: usersTable.credits,
       })
       .from(usersTable)
@@ -63,6 +64,7 @@ export async function PATCH(req: NextRequest) {
         name: usersTable.name,
         email: usersTable.email,
         phone: usersTable.phone,
+        image: usersTable.image,
         credits: usersTable.credits,
       });
 
