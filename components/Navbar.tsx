@@ -2,12 +2,12 @@
 
 import { useContext } from "react";
 import { toast } from "sonner";
-import Image from "next/image";
+
 import Link from "next/link";
-import { motion } from "motion/react";
+
 import { UserDetailContext } from "@/context/UserDetailContext";
 import { Button } from "@/components/ui/button";
-import { MedAssistBentoGrid } from "@/extraCompontent/BentoGridThirdDemo";
+
 import ProfileMenu from "@/components/ProfileMenu";
 
 const Navbar = () => {
