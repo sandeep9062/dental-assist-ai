@@ -221,7 +221,7 @@ export default function ContactPage() {
               title="Email Support"
               description="Send us your questions anytime."
               value={CONTACT.email}
-              href={`mailto:${CONTACT.email}`}
+              href={`mailto:${CONTACT.email}?subject=PearlDesk%20Contact%20Request`}
             />
 
             <ContactCard
@@ -389,7 +389,9 @@ function ContactCard({
         {icon}
       </div>
 
-      <h3 className="mt-4 text-lg font-semibold text-slate-700 dark:text-slate-200">{title}</h3>
+      <h3 className="mt-4 text-lg font-semibold text-slate-700 dark:text-slate-200">
+        {title}
+      </h3>
 
       <p className="mt-2 min-h-10 text-sm leading-6 text-slate-500">
         {description}
