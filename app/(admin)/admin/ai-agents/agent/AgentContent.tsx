@@ -1,14 +1,15 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ArrowLeft, Mic, Send, Save } from "lucide-react";
+import { ArrowLeft, Loader2, Mic, Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
+import { ACCEPTED_IMAGE_MIME_TYPES, MAX_IMAGE_FILE_SIZE } from "@/lib/upload";
 
 type FormData = {
   name: string;
@@ -57,8 +58,12 @@ export default function AgentContent() {
   const [error, setError] = useState<string | null>(null);
   const [fetching, setFetching] = useState(false);
   const [uploadingImage, setUploadingImage] = useState(false);
-  const [imagePreview, setImagePreview] = useState<string | null>(form.image || null);
+  const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [dragging, setDragging] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const busy = saving || fetching;
 
   const handleChange = (field: keyof FormData, value: string | boolean) => {
     setForm((prev) => ({ ...prev, [field]: value }));
@@ -122,21 +127,60 @@ export default function AgentContent() {
     };
   }, [isEdit, agentId]);
 
-  // Update image preview when form.image changes
+  // Keep preview in sync with the URL field, unless a local file is chosen
   useEffect(() => {
-    setImagePreview(form.image || null);
-  }, [form.image]);
+    if (!selectedFile) {
+      setImagePreview(form.image || null);
+    }
+  }, [form.image, selectedFile]);
+
+  // Validate + stage a file (used by both the file picker and drag & drop)
+  const stageFile = (file: File) => {
+    if (!ACCEPTED_IMAGE_MIME_TYPES.includes(file.type)) {
+      toast.error("Only JPG, PNG and WebP images are allowed.");
+      return;
+    }
+    if (file.size > MAX_IMAGE_FILE_SIZE) {
+      toast.error("Image must be 5 MB or smaller.");
+      return;
+    }
+
+    setSelectedFile(file);
+    const reader = new FileReader();
+    reader.onload = (ev) => setImagePreview(ev.target?.result as string);
+    reader.readAsDataURL(file);
+  };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (file) {
-      setSelectedFile(file);
-      const reader = new FileReader();
-      reader.onload = (readerEvent) => {
-        setImagePreview(readerEvent.target?.result as string);
-      };
-      reader.readAsDataURL(file);
+    if (file) stageFile(file);
+    e.target.value = ""; // allow re-selecting the same file
+  };
+
+  const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    setDragging(false);
+    if (busy) return;
+    const file = e.dataTransfer.files?.[0];
+    if (file) stageFile(file);
+  };
+
+  const uploadSelectedFile = async (file: File): Promise<string> => {
+    const body = new window.FormData();
+    body.append("image", file);
+
+    const res = await fetch(
+      "/api/admin/ai-agents-upload/image" + (agentId ? `?id=${agentId}` : ""),
+      { method: "POST", credentials: "include", body },
+    );
+
+    const data = await res.json();
+
+    if (!res.ok) {
+      throw new Error(data.error || "Failed to upload image");
     }
+
+    return data.imageUrl as string;
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -144,91 +188,59 @@ export default function AgentContent() {
     setSaving(true);
     setError(null);
 
-    // Upload image to Cloudinary if a new file was selected
-    if (selectedFile) {
-      setUploadingImage(true);
+    try {
+      // Upload first, and use the returned URL directly: setForm is async,
+      // so form.image would still be stale when the request body is built.
+      let imageUrl = form.image;
 
-      const formData = new FormData();
-      formData.append("image", selectedFile);
-      formData.append("id", agentId || "");
+      if (selectedFile) {
+        setUploadingImage(true);
+        imageUrl = await uploadSelectedFile(selectedFile);
+        setForm((prev) => ({ ...prev, image: imageUrl }));
+        setImagePreview(imageUrl);
+        setSelectedFile(null); // don't re-upload if saving fails and is retried
+        toast.success("Image uploaded successfully");
+      }
 
-      const uploadRes = await fetch(
-        "/api/admin/ai-agents-upload/image?id=" + (agentId || ""),
+      const payload = {
+        name: form.name,
+        image: imageUrl,
+        specialist: form.specialist,
+        description: form.description,
+        voiceId: form.voiceId,
+        agentPrompt: form.agentPrompt,
+        promptVersion: parseInt(form.promptVersion, 10) || 1,
+        active: form.active,
+      };
+
+      const res = await fetch(
+        isEdit ? `/api/admin/ai-agents?id=${agentId}` : "/api/admin/ai-agents",
         {
-          method: "POST",
+          method: isEdit ? "PATCH" : "POST",
           credentials: "include",
-          body: formData,
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
         },
       );
 
-      const uploadData = await uploadRes.json();
+      const data = await res.json();
 
-      if (!uploadRes.ok) {
-        throw new Error(uploadData.error || "Failed to upload image");
+      if (!res.ok) {
+        throw new Error(
+          data.error ||
+            (isEdit ? "Failed to update agent" : "Failed to create agent"),
+        );
       }
 
-      // Update form image with Cloudinary URL
-      setForm((prev) => ({ ...prev, image: uploadData.imageUrl }));
-      setImagePreview(uploadData.imageUrl);
-      toast.success("Image uploaded successfully");
-    }
-
-    try {
-      if (isEdit && agentId) {
-        const res = await fetch(`/api/admin/ai-agents?id=${agentId}`, {
-          method: "PATCH",
-          credentials: "include",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            name: form.name,
-            image: form.image,
-            specialist: form.specialist,
-            description: form.description,
-            voiceId: form.voiceId,
-            agentPrompt: form.agentPrompt,
-            promptVersion: parseInt(form.promptVersion, 10) || 1,
-            active: form.active,
-          }),
-        });
-
-        const data = await res.json();
-
-        if (!res.ok) {
-          throw new Error(data.error || "Failed to update agent");
-        }
-
-        toast.success("AI agent updated");
-        router.push("/admin/ai-agents");
-      } else {
-        const res = await fetch("/api/admin/ai-agents", {
-          method: "POST",
-          credentials: "include",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            name: form.name,
-            image: form.image,
-            specialist: form.specialist,
-            description: form.description,
-            voiceId: form.voiceId,
-            agentPrompt: form.agentPrompt,
-            promptVersion: parseInt(form.promptVersion, 10) || 1,
-            active: form.active,
-          }),
-        });
-
-        const data = await res.json();
-
-        if (!res.ok) {
-          throw new Error(data.error || "Failed to create agent");
-        }
-
-        toast.success("AI agent created");
-        router.push("/admin/ai-agents");
-      }
+      toast.success(isEdit ? "AI agent updated" : "AI agent created");
+      router.push("/admin/ai-agents");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to save agent");
-      toast.error(err instanceof Error ? err.message : "Failed to save agent");
+      const message =
+        err instanceof Error ? err.message : "Failed to save agent";
+      setError(message);
+      toast.error(message);
     } finally {
+      setUploadingImage(false);
       setSaving(false);
     }
   };
@@ -257,78 +269,104 @@ export default function AgentContent() {
 
         <div className="grid gap-4 md:grid-cols-2">
           <div className="space-y-2">
-            <Label>Name</Label>
+            <Label htmlFor="agent-name">Name</Label>
             <Input
+              id="agent-name"
               required
               placeholder="e.g. Dr. Sarah Chen"
               value={form.name}
               onChange={(e) => handleChange("name", e.target.value)}
               className="w-full"
-              disabled={saving || fetching}
+              disabled={busy}
             />
           </div>
           <div className="space-y-2">
-            <Label>Specialist</Label>
+            <Label htmlFor="agent-specialist">Specialist</Label>
             <Input
+              id="agent-specialist"
               required
               placeholder="e.g. General Dentist AI"
               value={form.specialist}
               onChange={(e) => handleChange("specialist", e.target.value)}
               className="w-full"
-              disabled={saving || fetching}
+              disabled={busy}
             />
           </div>
         </div>
 
         <div className="space-y-2">
-          <Label>Image URL</Label>
+          <Label htmlFor="agent-image-url">Image URL</Label>
           <Input
-            required
+            id="agent-image-url"
+            // Not required when a file is staged for upload
+            required={!selectedFile}
             placeholder="https://example.com/agent.png"
             value={form.image}
             onChange={(e) => handleChange("image", e.target.value)}
             className="w-full"
-            disabled={saving || fetching}
+            disabled={busy}
           />
           <p className="text-xs text-neutral-500">
-            Public URL of the agent's portrait image.
+            Public URL of the agent's portrait image, or upload one below.
           </p>
         </div>
 
         {/* Drag and drop image upload */}
         <div className="mt-3">
           <Label>Or upload image</Label>
-          <div className="border-2 border-dashed rounded-xl cursor-pointer p-6 text-center transition-colors">
+          <div
+            role="button"
+            tabIndex={0}
+            onClick={() => !busy && fileInputRef.current?.click()}
+            onKeyDown={(e) => {
+              if ((e.key === "Enter" || e.key === " ") && !busy) {
+                e.preventDefault();
+                fileInputRef.current?.click();
+              }
+            }}
+            onDragOver={(e) => {
+              e.preventDefault();
+              if (!busy) setDragging(true);
+            }}
+            onDragLeave={() => setDragging(false)}
+            onDrop={handleDrop}
+            className={`border-2 border-dashed rounded-xl cursor-pointer p-6 text-center transition-colors ${
+              dragging
+                ? "border-blue-500 bg-blue-50/50 dark:bg-blue-900/10"
+                : "border-neutral-300 dark:border-neutral-700"
+            }`}
+          >
             <p className="text-sm text-neutral-500 mb-2">
-              Drag & drop an image or click to upload
+              {selectedFile
+                ? `Selected: ${selectedFile.name}`
+                : "Drag & drop an image or click to upload"}
+            </p>
+            <p className="text-xs text-neutral-400 mb-3">
+              JPG, PNG or WebP, up to 5 MB
             </p>
             <input
-              id="image-drop-input"
+              ref={fileInputRef}
               type="file"
-              accept="image/*"
-              style={{ display: "none" }}
-              onChange={(e) => {
-                if (e.target.files?.[0]) {
-                  const file = e.target.files[0];
-                  const reader = new FileReader();
-                  reader.onload = (readerEvent) => {
-                    setImagePreview(readerEvent.target?.result as string);
-                    setSelectedFile(file);
-                  };
-                  reader.readAsDataURL(file);
-                }
-              }}
+              accept={ACCEPTED_IMAGE_MIME_TYPES.join(",")}
+              className="hidden"
+              onChange={handleFileChange}
             />
+            {/* type="button" so it doesn't submit the form */}
             <Button
+              type="button"
               variant="outline"
               size="sm"
-              onClick={() => document.getElementById("image-drop-input")?.click()}
-              disabled={saving || fetching}
+              onClick={(e) => {
+                e.stopPropagation();
+                fileInputRef.current?.click();
+              }}
+              disabled={busy}
             >
               Browse Files
             </Button>
           </div>
           {imagePreview && (
+            // eslint-disable-next-line @next/next/no-img-element
             <img
               src={imagePreview}
               alt="Agent preview"
@@ -339,14 +377,15 @@ export default function AgentContent() {
         </div>
 
         <div className="space-y-2">
-          <Label>Voice ID</Label>
+          <Label htmlFor="agent-voice-id">Voice ID</Label>
           <Input
+            id="agent-voice-id"
             required
             placeholder="e.g. Gianna"
             value={form.voiceId}
             onChange={(e) => handleChange("voiceId", e.target.value)}
             className="w-full"
-            disabled={saving || fetching}
+            disabled={busy}
           />
           <p className="text-xs text-neutral-500">
             Voice ID used for the agent's speech synthesis.
@@ -354,40 +393,45 @@ export default function AgentContent() {
         </div>
 
         <div className="space-y-2">
-          <Label>Description</Label>
+          <Label htmlFor="agent-description">Description</Label>
           <Textarea
+            id="agent-description"
             required
             rows={3}
             placeholder="Short description of the agent's specialty"
             value={form.description}
             onChange={(e) => handleChange("description", e.target.value)}
             className="w-full"
-            disabled={saving || fetching}
+            disabled={busy}
           />
         </div>
 
         <div className="space-y-2">
-          <Label>Agent Prompt (Instructions)</Label>
+          <Label htmlFor="agent-prompt">Agent Prompt (Instructions)</Label>
           <Textarea
+            id="agent-prompt"
             required
             rows={10}
             placeholder="You are a helpful dental assistant..."
             value={form.agentPrompt}
             onChange={(e) => handleChange("agentPrompt", e.target.value)}
             className="w-full font-mono text-sm"
-            disabled={saving || fetching}
+            disabled={busy}
           />
         </div>
 
         <div className="grid gap-4 md:grid-cols-2 items-end">
           <div className="space-y-2">
-            <Label>Prompt Version</Label>
+            <Label htmlFor="agent-prompt-version">Prompt Version</Label>
             <Input
+              id="agent-prompt-version"
               type="number"
+              min={1}
+              step={1}
               value={form.promptVersion}
               onChange={(e) => handleChange("promptVersion", e.target.value)}
               className="w-full"
-              disabled={saving || fetching}
+              disabled={busy}
             />
           </div>
           <div className="space-y-2">
@@ -397,7 +441,7 @@ export default function AgentContent() {
                 checked={form.active}
                 onChange={(e) => handleChange("active", e.target.checked)}
                 className="rounded border-neutral-300 text-blue-600 focus:ring-blue-500"
-                disabled={saving || fetching}
+                disabled={busy}
               />
               Active
             </Label>
@@ -408,15 +452,15 @@ export default function AgentContent() {
         </div>
 
         <div className="flex gap-3 pt-4">
-          <Button
-            type="submit"
-            disabled={saving || fetching}
-            className="flex-1"
-          >
+          <Button type="submit" disabled={busy} className="flex-1">
             {saving ? (
               <span className="flex items-center gap-2">
-                <Save className="size-4" aria-hidden />{" "}
-                {isEdit ? "Updating…" : "Creating…"}
+                <Loader2 className="size-4 animate-spin" aria-hidden />
+                {uploadingImage
+                  ? "Uploading image…"
+                  : isEdit
+                    ? "Updating…"
+                    : "Creating…"}
               </span>
             ) : (
               <span className="flex items-center gap-2">
@@ -433,7 +477,7 @@ export default function AgentContent() {
             type="button"
             variant="outline"
             onClick={() => router.push("/admin/ai-agents")}
-            disabled={saving || fetching}
+            disabled={busy}
           >
             Cancel
           </Button>
