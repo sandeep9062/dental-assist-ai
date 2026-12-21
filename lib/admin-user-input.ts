@@ -1,5 +1,7 @@
 import { usersTable } from "@/config/schema";
 
+type NewUser = typeof usersTable.$inferInsert;
+
 const PLANS = ["free", "plus", "clinic"];
 const ROLES = ["user", "clinic_staff", "admin"];
 const STATUSES = ["active", "suspended"];
@@ -63,9 +65,9 @@ export function parseUserInput(body: unknown, mode: "create" | "edit") {
       email,
       phone,
       image: image || null,
-      plan,
-      role,
-      status,
+      plan: plan as NewUser["plan"],
+      role: role as NewUser["role"],
+      status: status as NewUser["status"],
       credits,
       clinicId,
     },
