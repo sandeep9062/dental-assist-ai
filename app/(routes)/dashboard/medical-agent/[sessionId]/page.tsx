@@ -11,9 +11,16 @@ import Vapi from "@vapi-ai/web";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { ToothSelector } from "@/components/ToothSelector";
+import { ContactInputs } from "@/components/ContactInputs";
+import {
+  AppointmentPicker,
+  AppointmentSummary,
+} from "@/components/AppointmentPicker";
 import { useToothAgent } from "@/hooks/useToothAgent";
 import { useVapiToothBridge, type VapiLike } from "@/hooks/useVapiToothBridge";
+import { useBookingAgent } from "@/hooks/useBookingAgent";
 import { TOOTH_AGENT_PROMPT, TOOTH_TOOLS } from "@/lib/vapi-tooth-tools";
+import { BOOKING_AGENT_PROMPT, BOOKING_TOOLS } from "@/lib/vapi-booking-tools";
 
 type SessionDetails = {
   id: number;
@@ -53,7 +60,7 @@ const MedicalVoiceAgent = () => {
 
   // A ref (not state) so the unmount cleanup always sees the live instance
   const vapiRef = useRef<any>(null);
-  // Same instance as state, so the tooth bridge can subscribe to it
+  // Same instance as state, so the tooth and booking hooks can subscribe to it
   const [vapiClient, setVapiClient] = useState<VapiLike | null>(null);
   const transcriptEndRef = useRef<HTMLDivElement | null>(null);
 
@@ -65,6 +72,12 @@ const MedicalVoiceAgent = () => {
     sendContext,
   } = useVapiToothBridge(vapiClient, teeth);
   const chartRef = useRef<HTMLDivElement | null>(null);
+
+  // Typed phone/locality fallback + calendar booking, driven by agent tools
+  const booking = useBookingAgent(
+    vapiClient as unknown as Parameters<typeof useBookingAgent>[0],
+  );
+  const bookingRef = useRef<HTMLDivElement | null>(null);
 
   const router = useRouter();
   const { sessionId } = useParams();
@@ -208,7 +221,7 @@ const MedicalVoiceAgent = () => {
         firstMessage: `Hi! I'm ${selectedDoctor.name} from Pearldesk. How can I assist you today?`,
         // IMPORTANT: this list decides which messages reach the browser.
         // "transcript" keeps your live transcript working, "tool-calls" lets
-        // the agent control the tooth chart.
+        // the agent control the tooth chart, the details form and the calendar.
         clientMessages: ["transcript", "tool-calls"],
         transcriber: { provider: "assembly-ai", language: "en" },
         voice: {
@@ -221,10 +234,10 @@ const MedicalVoiceAgent = () => {
           messages: [
             {
               role: "system",
-              content: `${selectedDoctor.agentPrompt}\n\n${TOOTH_AGENT_PROMPT}`,
+              content: `${selectedDoctor.agentPrompt}\n\n${TOOTH_AGENT_PROMPT}\n\n${BOOKING_AGENT_PROMPT}`,
             },
           ],
-          tools: TOOTH_TOOLS as never,
+          tools: [...TOOTH_TOOLS, ...BOOKING_TOOLS] as never,
         },
       } as never);
     } catch (error: any) {
@@ -259,6 +272,17 @@ const MedicalVoiceAgent = () => {
         // { "26": ["toothache", ...] } keyed by FDI tooth number
         teethProblems: teeth.selection,
         teethSummary: teeth.summary,
+        // Patient contact details (typed or spoken) and the chosen slot
+        contact: booking.contact
+          ? { phone: booking.contact.phone, locality: booking.contact.locality }
+          : null,
+        appointment: booking.appointment
+          ? {
+              startsAt: booking.appointment.startsAt.toISOString(),
+              date: booking.appointment.dateLabel,
+              time: booking.appointment.timeLabel,
+            }
+          : null,
       });
       return response.data;
     } catch (error) {
@@ -306,6 +330,16 @@ const MedicalVoiceAgent = () => {
       chartRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
     }
   }, [teeth.chartOpen]);
+
+  // Same for the details form and the calendar
+  useEffect(() => {
+    if (booking.contactOpen || booking.calendarOpen) {
+      bookingRef.current?.scrollIntoView({
+        behavior: "smooth",
+        block: "center",
+      });
+    }
+  }, [booking.contactOpen, booking.calendarOpen]);
 
   // Call timer
   useEffect(() => {
@@ -590,6 +624,48 @@ const MedicalVoiceAgent = () => {
                   highlight={teeth.highlight}
                 />
               </div>
+            )}
+
+            {/* Typed details: only appears if the agent asked and the patient agreed to type */}
+            {(booking.contactOpen || booking.calendarOpen) && (
+              <div ref={bookingRef} className="space-y-4">
+                {booking.contactOpen && (
+                  <ContactInputs
+                    initial={booking.contact}
+                    onSubmit={booking.submitContact}
+                    onClose={booking.closeContact}
+                  />
+                )}
+                {booking.calendarOpen && (
+                  <AppointmentPicker
+                    initial={booking.appointment}
+                    onConfirm={booking.confirmAppointment}
+                    onClose={booking.closeCalendar}
+                  />
+                )}
+              </div>
+            )}
+
+            {/* What has been recorded so far */}
+            {booking.contact && !booking.contactOpen && (
+              <div className="flex flex-col items-start justify-between gap-2 rounded-xl border border-blue-500/20 bg-blue-500/5 px-4 py-3 text-sm text-slate-600 sm:flex-row sm:items-center dark:text-slate-300">
+                <p>
+                  <span className="font-semibold">Contact:</span>{" "}
+                  {[booking.contact.phone, booking.contact.locality]
+                    .filter(Boolean)
+                    .join(" · ")}
+                </p>
+                <Button variant="ghost" size="sm" onClick={booking.openContact}>
+                  Edit
+                </Button>
+              </div>
+            )}
+            {booking.appointment && !booking.calendarOpen && (
+              <AppointmentSummary
+                appointment={booking.appointment}
+                title={`Dental appointment with ${doctor.name}`}
+                onChange={booking.openCalendar}
+              />
             )}
           </>
         ) : (
