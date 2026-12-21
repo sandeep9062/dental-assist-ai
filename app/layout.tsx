@@ -14,8 +14,19 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "PearlDesk",
-  description: "AI Dentist Assistant and Appointment Scheduler",
+  title: "PearlDesk – AI Dental Assistant Platform",
+  description:
+    "Simplify dental consultations, patient communication, and appointment management with PearlDesk's AI-powered dental platform.",
+  alternates: {
+    canonical: "https://pearldesk.vercel.app",
+  },
+  openGraph: {
+    title: "PearlDesk – AI Dental Assistant Platform",
+    description: "Smarter dental consultations and patient management.",
+    url: "https://pearldesk.vercel.app",
+    siteName: "PearlDesk",
+    type: "website",
+  },
 };
 
 export default function RootLayout({

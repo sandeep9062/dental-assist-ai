@@ -29,6 +29,8 @@ import { Button } from "@/components/ui/button";
 const CONTACT = {
   email: "sandeepsaini157219@gmail.com",
   phone: "9729907448",
+  whatsapp: "9729907448",
+  whatsappMessage: "Hi PearlDesk.",
   hours: "Mon – Fri, 9 AM – 6 PM",
   address: "Sector 12, Panchkula, Haryana, India",
 };
