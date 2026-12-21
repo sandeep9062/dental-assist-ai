@@ -396,7 +396,7 @@ export default function PrivacyPage() {
             href="mailto:privacy@pearl Desk.com"
             className="mt-4 inline-block font-semibold text-blue-500 hover:underline"
           >
-            privacy@pearl Desk.com
+            privacy@pearldesk.com
           </a>
         </div>
       </section>
