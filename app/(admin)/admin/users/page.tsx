@@ -1,18 +1,18 @@
-import React from "react";
+import type { Metadata } from "next";
 import PageHeader from "../_components/PageHeader";
 import UsersTable from "../_components/UsersTable";
 
-export const metadata = { title: "Users" };
+export const metadata: Metadata = { title: "Users" };
 
 const UsersPage = () => {
   return (
-    <>
+    <div className="space-y-6">
       <PageHeader
         title="Users"
-        description="Everyone who has signed up, with full profile and account details."
+        description="Manage accounts, roles, plans and access."
       />
       <UsersTable />
-    </>
+    </div>
   );
 };
 

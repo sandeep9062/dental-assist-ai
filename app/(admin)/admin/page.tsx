@@ -1,4 +1,3 @@
-import React from "react";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -28,8 +27,16 @@ const OverviewPage = () => {
 
       <ul className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <StatCard label="Total users" value={users.length} icon={Users} />
-        <StatCard label="Active clinics" value={clinics.filter((c) => c.status === "active").length} icon={Building2} />
-        <StatCard label="Consultations this week" value={total} icon={MessagesSquare} />
+        <StatCard
+          label="Active clinics"
+          value={clinics.filter((c) => c.status === "active").length}
+          icon={Building2}
+        />
+        <StatCard
+          label="Consultations this week"
+          value={total}
+          icon={MessagesSquare}
+        />
         <StatCard
           label="Open safety flags"
           value={openFlags.length}
@@ -44,13 +51,24 @@ const OverviewPage = () => {
           aria-labelledby="chart-title"
           className="rounded-2xl border border-neutral-200 bg-white/60 p-5 backdrop-blur-sm lg:col-span-3 dark:border-neutral-800 dark:bg-neutral-900/60"
         >
-          <h2 id="chart-title" className="text-lg font-semibold text-slate-700 dark:text-slate-200">
+          <h2
+            id="chart-title"
+            className="text-lg font-semibold text-slate-700 dark:text-slate-200"
+          >
             Consultations this week
           </h2>
-          <ul className="mt-6 flex h-48 items-end gap-3" aria-label="Consultations per day">
+          <ul
+            className="mt-6 flex h-48 items-end gap-3"
+            aria-label="Consultations per day"
+          >
             {weeklyConsultations.map((d) => (
-              <li key={d.day} className="flex h-full flex-1 flex-col items-center justify-end gap-2">
-                <span className="text-xs tabular-nums text-neutral-500">{d.value}</span>
+              <li
+                key={d.day}
+                className="flex h-full flex-1 flex-col items-center justify-end gap-2"
+              >
+                <span className="text-xs tabular-nums text-neutral-500">
+                  {d.value}
+                </span>
                 <div
                   className="w-full rounded-t-md bg-gradient-to-t from-blue-500 to-blue-400"
                   style={{ height: `${(d.value / max) * 100}%` }}
@@ -67,7 +85,10 @@ const OverviewPage = () => {
           className="rounded-2xl border border-neutral-200 bg-white/60 p-5 backdrop-blur-sm lg:col-span-2 dark:border-neutral-800 dark:bg-neutral-900/60"
         >
           <div className="flex items-center justify-between">
-            <h2 id="attention-title" className="text-lg font-semibold text-slate-700 dark:text-slate-200">
+            <h2
+              id="attention-title"
+              className="text-lg font-semibold text-slate-700 dark:text-slate-200"
+            >
               Needs attention
             </h2>
             <Link
@@ -81,7 +102,9 @@ const OverviewPage = () => {
             {openFlags.map((f) => (
               <li key={f.id} className="py-3">
                 <div className="flex items-center justify-between gap-2">
-                  <Pill tone={f.reason === "Emergency symptoms" ? "red" : "amber"}>
+                  <Pill
+                    tone={f.reason === "Emergency symptoms" ? "red" : "amber"}
+                  >
                     {f.reason}
                   </Pill>
                   <span className="text-xs text-neutral-500">{f.when}</span>
@@ -92,7 +115,9 @@ const OverviewPage = () => {
               </li>
             ))}
             {openFlags.length === 0 && (
-              <li className="py-8 text-center text-sm text-neutral-500">All clear.</li>
+              <li className="py-8 text-center text-sm text-neutral-500">
+                All clear.
+              </li>
             )}
           </ul>
         </section>
