@@ -6,6 +6,7 @@ import React, { useCallback, useContext, useEffect, useState } from "react";
 import Image from "next/image";
 import { AlertCircle, ArrowRight, CalendarDays, RotateCw, Stethoscope } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import AddNewSession from "./AddNewSession";
 import { UserDetailContext } from "@/context/UserDetailContext";
 
@@ -15,12 +16,32 @@ type SessionItem = {
   notes: string;
   report: {
     chiefComplaint: string;
+    summary?: string;
+    severity?: string;
+    symptoms?: string[];
+    recommendations?: string[];
+    affectedTeeth?: { tooth: string; problems: string[] }[];
   };
   selectedDoctor: {
     name: string;
     specialist: string;
   };
   createdOn: string;
+  status?: string;
+  endedAt?: string | null;
+};
+
+const severityColor = (severity: string) => {
+  switch (severity?.toLowerCase()) {
+    case "mild":
+      return "bg-green-50/50 text-green-700 border-green-100 dark:bg-green-900/20 dark:text-green-400 dark:border-green-800";
+    case "moderate":
+      return "bg-amber-50/50 text-amber-700 border-amber-100 dark:bg-amber-900/20 dark:text-amber-400 dark:border-amber-800";
+    case "severe":
+      return "bg-red-50/50 text-red-700 border-red-100 dark:bg-red-900/20 dark:text-red-400 dark:border-red-800";
+    default:
+      return "bg-neutral-50 text-neutral-600 border-neutral-100 dark:bg-neutral-800 dark:text-neutral-400 dark:border-neutral-700";
+  }
 };
 
 const formatDate = (value: string) => {

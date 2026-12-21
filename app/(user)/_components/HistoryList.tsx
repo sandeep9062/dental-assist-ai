@@ -1,15 +1,17 @@
 "use client";
 
 import axios from "axios";
+import Link from "next/link";
 import React, { useCallback, useContext, useEffect, useState } from "react";
 import Image from "next/image";
-import { AlertCircle, CalendarDays, RotateCw, Stethoscope } from "lucide-react";
+import { AlertCircle, ArrowRight, CalendarDays, RotateCw, Stethoscope } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import AddNewSession from "./AddNewSession";
 import { UserDetailContext } from "@/context/UserDetailContext";
 
 type SessionItem = {
   id: number;
+  sessionId: string;
   notes: string;
   report: {
     chiefComplaint: string;
@@ -148,41 +150,51 @@ const HistoryList = () => {
 
         return (
           <li key={item.id}>
-            <article className="group rounded-2xl border border-neutral-200 bg-white/60 p-4 shadow-sm backdrop-blur-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-blue-500/40 hover:shadow-lg hover:shadow-blue-500/10 dark:border-neutral-800 dark:bg-neutral-900/60">
-              <div className="flex items-start justify-between gap-3">
-                <div className="flex min-w-0 items-center gap-3">
-                  <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-blue-500/10 text-blue-500">
-                    <Stethoscope className="size-5" aria-hidden />
-                  </span>
-                  <div className="min-w-0">
-                    <h3 className="truncate text-base font-semibold text-slate-700 dark:text-slate-200">
-                      {doctorName}
-                    </h3>
-                    {item.selectedDoctor?.specialist && (
-                      <p className="truncate text-xs text-neutral-500">
-                        {item.selectedDoctor.specialist}
-                      </p>
-                    )}
+            <Link
+              href={`/dashboard/report/${item.sessionId}`}
+              className="block"
+            >
+              <article className="group rounded-2xl border border-neutral-200 bg-white/60 p-4 shadow-sm backdrop-blur-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-blue-500/40 hover:shadow-lg hover:shadow-blue-500/10 dark:border-neutral-800 dark:bg-neutral-900/60 cursor-pointer">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex min-w-0 items-center gap-3">
+                    <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-blue-500/10 text-blue-500">
+                      <Stethoscope className="size-5" aria-hidden />
+                    </span>
+                    <div className="min-w-0">
+                      <h3 className="truncate text-base font-semibold text-slate-700 dark:text-slate-200">
+                        {doctorName}
+                      </h3>
+                      {item.selectedDoctor?.specialist && (
+                        <p className="truncate text-xs text-neutral-500">
+                          {item.selectedDoctor.specialist}
+                        </p>
+                      )}
+                    </div>
                   </div>
+
+                  {date && (
+                    <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-neutral-200 px-2.5 py-1 text-xs text-neutral-600 dark:border-neutral-800 dark:text-neutral-400">
+                      <CalendarDays className="size-3.5" aria-hidden />
+                      <time dateTime={item.createdOn}>{date}</time>
+                    </span>
+                  )}
+
+                  <ArrowRight
+                    className="size-4 shrink-0 text-neutral-400 group-hover:text-blue-500 transition-colors"
+                    aria-hidden
+                  />
                 </div>
 
-                {date && (
-                  <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-neutral-200 px-2.5 py-1 text-xs text-neutral-600 dark:border-neutral-800 dark:text-neutral-400">
-                    <CalendarDays className="size-3.5" aria-hidden />
-                    <time dateTime={item.createdOn}>{date}</time>
-                  </span>
+                {complaint && (
+                  <p className="mt-3 line-clamp-2 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">
+                    <span className="font-medium text-slate-700 dark:text-slate-300">
+                      Concern:{" "}
+                    </span>
+                    {complaint}
+                  </p>
                 )}
-              </div>
-
-              {complaint && (
-                <p className="mt-3 line-clamp-2 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">
-                  <span className="font-medium text-slate-700 dark:text-slate-300">
-                    Concern:{" "}
-                  </span>
-                  {complaint}
-                </p>
-              )}
-            </article>
+              </article>
+            </Link>
           </li>
         );
       })}
