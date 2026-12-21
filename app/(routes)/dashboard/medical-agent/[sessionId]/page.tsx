@@ -205,13 +205,16 @@ const MedicalVoiceAgent = () => {
     try {
       vapi.start({
         name: "Medical Doctor Voice Agent",
-        firstMessage: `Hi! I'm Dr. ${selectedDoctor.name}. How can I assist you today?`,
+        firstMessage: `Hi! I'm ${selectedDoctor.name} from Pearldesk. How can I assist you today?`,
         // IMPORTANT: this list decides which messages reach the browser.
         // "transcript" keeps your live transcript working, "tool-calls" lets
         // the agent control the tooth chart.
         clientMessages: ["transcript", "tool-calls"],
         transcriber: { provider: "assembly-ai", language: "en" },
-        voice: { provider: "playht", voiceId: selectedDoctor.voiceId },
+        voice: {
+          provider: "playht",
+          voiceId: selectedDoctor?.voiceId,
+        },
         model: {
           provider: "openai",
           model: "gpt-4",
@@ -328,7 +331,7 @@ const MedicalVoiceAgent = () => {
       : "Not connected";
 
   return (
-    <div className="relative mx-auto mt-6 w-full max-w-2xl overflow-hidden rounded-2xl border border-neutral-200 bg-white/60 p-5 shadow-xl shadow-neutral-900/5 backdrop-blur-sm md:mt-10 md:p-7 dark:border-neutral-800 dark:bg-neutral-900/60 dark:shadow-black/30">
+    <div className="relative mx-auto mt-6 w-full max-w-5xl overflow-hidden rounded-2xl border border-neutral-200 bg-white/60 p-5 shadow-xl shadow-neutral-900/5 backdrop-blur-sm md:mt-10 md:p-7 dark:border-neutral-800 dark:bg-neutral-900/60 dark:shadow-black/30">
       {/* Accent line + glow, same as the rest of the app */}
       <div
         aria-hidden
