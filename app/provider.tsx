@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import axios from "axios";
 import { toast } from "sonner";
+import { useRouter } from "next/navigation";
 
 import { UserDetailContext } from "@/context/UserDetailContext";
 
@@ -18,6 +19,7 @@ export type UserDetails = {
 const Provider = ({ children }: { children: React.ReactNode }) => {
   const [userDetail, setUserDetail] = useState<UserDetails | null>(null);
   const [loading, setLoading] = useState(true);
+  const router = useRouter();
 
   // The JWT is in an httpOnly cookie, so the browser can't read it and must
   // not verify it. The server verifies it and returns the user.
@@ -53,6 +55,8 @@ const Provider = ({ children }: { children: React.ReactNode }) => {
       if (res.data.success) {
         setUserDetail(null);
         toast.success("Signed out successfully");
+        router.push("/sign-in");
+        router.refresh();
       }
     } catch (error) {
       console.error("Failed to sign out:", error);
