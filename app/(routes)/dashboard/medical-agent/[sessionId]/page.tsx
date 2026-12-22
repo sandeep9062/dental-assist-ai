@@ -21,6 +21,7 @@ import { useVapiToothBridge, type VapiLike } from "@/hooks/useVapiToothBridge";
 import { useBookingAgent } from "@/hooks/useBookingAgent";
 import { TOOTH_AGENT_PROMPT, TOOTH_TOOLS } from "@/lib/vapi-tooth-tools";
 import { BOOKING_AGENT_PROMPT, BOOKING_TOOLS } from "@/lib/vapi-booking-tools";
+import { DENTAL_RULES } from "@/lib/vapi-dental-rules";
 
 type SessionDetails = {
   id: number;
@@ -234,7 +235,7 @@ const MedicalVoiceAgent = () => {
           messages: [
             {
               role: "system",
-              content: `${selectedDoctor.agentPrompt}\n\n${TOOTH_AGENT_PROMPT}\n\n${BOOKING_AGENT_PROMPT}`,
+              content: `${selectedDoctor.agentPrompt}\n\n${DENTAL_RULES}\n\n${TOOTH_AGENT_PROMPT}\n\n${BOOKING_AGENT_PROMPT}`,
             },
           ],
           tools: [...TOOTH_TOOLS, ...BOOKING_TOOLS] as never,
