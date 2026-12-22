@@ -218,7 +218,7 @@ const MedicalVoiceAgent = () => {
 
     try {
       vapi.start({
-        name: "Medical Doctor Voice Agent",
+        name: "PearlDesk Dental Assistant",
         firstMessage: `Hi! I'm ${selectedDoctor.name} from PearlDesk. How can I assist you today?`,
         // IMPORTANT: this list decides which messages reach the browser.
         // "transcript" keeps your live transcript working, "tool-calls" lets

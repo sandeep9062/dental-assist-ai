@@ -26,7 +26,10 @@ const SafetyPage = () => {
   }) => (
     <section aria-label={title} className="space-y-3">
       <h2 className="text-lg font-semibold text-slate-700 dark:text-slate-200">
-        {title} <span className="text-sm font-normal text-neutral-500">({items.length})</span>
+        {title}{" "}
+        <span className="text-sm font-normal text-neutral-500">
+          ({items.length})
+        </span>
       </h2>
       <ul className="space-y-3">
         {items.map((f) => (
@@ -70,7 +73,8 @@ const SafetyPage = () => {
         <Info className="mt-0.5 size-3.5 shrink-0" aria-hidden />
         <span>
           Flags come from automated checks and can be wrong in both directions.
-          Review regularly and use findings to improve the assistant&apos;s prompts.
+          Review regularly and use findings to improve the assistant&apos;s
+          prompts.
         </span>
       </p>
     </>

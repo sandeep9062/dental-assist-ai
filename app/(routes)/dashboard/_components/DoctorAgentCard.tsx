@@ -47,46 +47,53 @@ const DoctorAgentCard = ({ doctor }: Props) => {
       toast.success("Consultation started");
       router.push(`/dashboard/medical-agent/${data.sessionId}`);
     } catch (error) {
-      toast.error("Something went wrong. Please try again.");
+      toast.error("Couldn't start the consultation. Please try again.");
       console.error("DoctorAgentCard:", error);
       setLoading(false);
     }
   };
 
   return (
-    <article className="group relative flex w-full max-w-sm flex-col overflow-hidden rounded-2xl border border-neutral-200 bg-white/60 p-2 shadow-sm backdrop-blur-sm transition-all duration-300 hover:-translate-y-1 hover:border-blue-500/40 hover:shadow-xl hover:shadow-blue-500/10 dark:border-neutral-800 dark:bg-neutral-900/60">
-      {/* Accent line, same as the rest of the app */}
-      <div
-        aria-hidden
-        className="absolute inset-x-0 top-0 mx-auto h-px w-24 bg-gradient-to-r from-transparent via-blue-500 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-      />
-
-      {/* Photo */}
-      <div className="relative overflow-hidden rounded-xl bg-neutral-100 dark:bg-neutral-800">
+    <article className="group relative flex aspect-[3/4] w-full max-w-xs flex-col overflow-hidden rounded-3xl border border-neutral-200 bg-white shadow-sm transition-shadow duration-300 hover:shadow-2xl hover:shadow-blue-500/15 dark:border-neutral-800 dark:bg-neutral-900">
+      {/* Photo: exactly 80% of the card */}
+      <div className="relative h-[80%] shrink-0 overflow-hidden bg-neutral-100 dark:bg-neutral-800">
         <Image
           src={doctor.image}
           alt={`Portrait of ${doctor.name}`}
-          width={300}
-          height={200}
-          className="h-52 w-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
+          fill
+          sizes="(max-width: 640px) 100vw, 320px"
+          className="object-cover object-top transition-transform duration-700 ease-out motion-safe:group-hover:scale-105"
         />
-        {/* Specialty badge on the photo */}
-        <span className="absolute bottom-2 left-2 rounded-full bg-white/90 px-3 py-1 text-xs font-medium text-blue-600 shadow-sm backdrop-blur-sm dark:bg-neutral-950/80 dark:text-blue-400">
-          {doctor.specialist}
-        </span>
+
+        {/* Darkens the lower photo so the text stays readable */}
+        <div
+          aria-hidden
+          className="absolute inset-x-0 bottom-0 h-3/5 bg-gradient-to-t from-black/85 via-black/45 to-transparent"
+        />
+
+        <div className="absolute inset-x-0 bottom-0 p-4 text-white">
+          <h3 className="text-xl font-semibold leading-tight tracking-tight">
+            {doctor.name}
+          </h3>
+          <p className="mt-1 text-sm font-medium text-blue-300">
+            {doctor.specialist}
+          </p>
+
+          {/* Always visible on touch screens, revealed on hover or focus with a mouse */}
+          <div className="grid grid-rows-[1fr] transition-[grid-template-rows] duration-300 motion-reduce:transition-none [@media(hover:hover)]:grid-rows-[0fr] [@media(hover:hover)]:group-focus-within:grid-rows-[1fr] [@media(hover:hover)]:group-hover:grid-rows-[1fr]">
+            <div className="overflow-hidden">
+              <p className="line-clamp-2 pt-2 text-sm leading-relaxed text-white/85">
+                {doctor.description}
+              </p>
+            </div>
+          </div>
+        </div>
       </div>
 
-      {/* Details */}
-      <div className="flex flex-1 flex-col px-3 pb-3 pt-4">
-        <h3 className="text-lg font-bold tracking-tight text-slate-700 dark:text-slate-200">
-          {doctor.name}
-        </h3>
-        <p className="mt-2 line-clamp-3 text-pretty text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">
-          {doctor.description}
-        </p>
-
+      {/* Action: the remaining 20% */}
+      <div className="flex flex-1 items-center px-3">
         <Button
-          className="mt-5 w-full gap-2 transition-all duration-300 hover:shadow-md focus-visible:ring-2 focus-visible:ring-offset-2"
+          className="h-11 w-full gap-2 rounded-lg bg-black text-white hover:bg-black/80 focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
           onClick={handleCallRequest}
           disabled={loading}
           aria-label={`Start consultation with ${doctor.name}`}
@@ -98,9 +105,9 @@ const DoctorAgentCard = ({ doctor }: Props) => {
             </>
           ) : (
             <>
-              Start Consultation
+              Start consultation
               <ArrowRight
-                className="size-4 transition-transform duration-300 group-hover:translate-x-0.5"
+                className="size-4 transition-transform duration-300 group-hover:translate-x-1"
                 aria-hidden
               />
             </>
