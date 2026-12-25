@@ -4,6 +4,7 @@ import React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
+  Banknote,
   Bot,
   Building2,
   CreditCard,
@@ -21,6 +22,7 @@ const LINKS = [
   { name: "AI agents", href: "/admin/ai-agents", icon: Bot },
   { name: "AI safety", href: "/admin/safety", icon: ShieldAlert },
   { name: "Revenue", href: "/admin/revenue", icon: CreditCard },
+  { name: "Plans", href: "/admin/plans", icon: Banknote },
   { name: "Home", href: "/", icon: Home },
 ];
 

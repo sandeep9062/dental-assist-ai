@@ -41,6 +41,7 @@ export const flagReasonEnum = pgEnum("flag_reason", [
   "low_confidence",
 ]);
 export const planEnum = pgEnum("plan", ["free", "plus", "clinic"]);
+
 export const paymentStatusEnum = pgEnum("payment_status", [
   "paid",
   "failed",
@@ -239,6 +240,29 @@ export const paymentsTable = pgTable(
   },
   (t) => [index("payments_user_idx").on(t.userId)],
 );
+
+/* ------------------------------------------------------------------ */
+/* Subscription plans (drives the public pricing page)                */
+/* ------------------------------------------------------------------ */
+
+export const plansTable = pgTable("plans", {
+  id: integer().primaryKey().generatedAlwaysAsIdentity(),
+  name: varchar({ length: 120 }).notNull(),
+  slug: varchar({ length: 120 }).notNull().unique(),
+  description: text().notNull().default(""),
+  // Price in the smallest currency unit (paise), never floats
+  price: integer().notNull(),
+  currency: varchar({ length: 3 }).notNull().default("INR"),
+  interval: varchar({ length: 20 }).notNull().default("month"), // month | year | forever | custom
+  features: jsonb().notNull(),
+  cta: varchar({ length: 120 }).notNull().default("Choose plan"),
+  href: varchar({ length: 255 }).notNull().default("/sign-in"),
+  isActive: boolean().notNull().default(true),
+  isFeatured: boolean().notNull().default(false),
+  sortOrder: integer().notNull().default(0),
+  createdAt: timestamp({ withTimezone: true }).defaultNow().notNull(),
+  updatedAt: timestamp({ withTimezone: true }).defaultNow().notNull(),
+});
 
 /* ------------------------------------------------------------------ */
 /* Privacy and compliance                                              */
